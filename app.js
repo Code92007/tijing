@@ -21,7 +21,7 @@ const REMOVED_PROBLEM_SOURCES = new Set([
   "codeforces:280c",
   "codeforces:1540b"
 ]);
-const CATALOG_SCHEMA_VERSION = 26;
+const CATALOG_SCHEMA_VERSION = 27;
 
 const softwareTricksTopic = {
   id: "software-tricks",
@@ -69,6 +69,21 @@ const thinkingTopic = {
 };
 
 const thinkingProblems = [
+  {
+    id: "thinking-agc057-b",
+    title: "AGC057 B — 2A + x",
+    url: "https://atcoder.jp/contests/agc057/tasks/agc057_b",
+    oj: "AtCoder",
+    problemId: "AGC057 B",
+    kind: "training",
+    difficulty: "简单",
+    knowledge: [thinkingTopic.id],
+    rating: 1952,
+    ratingSource: "AtCoder Problems",
+    techniques: ["贪心", "排序", "可达区间"],
+    solutions: [{ title: "AtCoder 官方题解", url: "https://atcoder.jp/contests/agc057/editorial/3924" }],
+    note: "把所有元素共有的操作轮次留到最后。先固定原最大值 M，每个数只需保留 M 两侧最近的可达值。按左候选值排序，枚举分界点，前缀选右、后缀选左，求出最小极差 D。全体再操作一轮，极差最小能变成 max(0, 2D − X)，所以 D < X 时能缩到 0，否则无法缩小。"
+  },
   {
     id: "thinking-cf1775-e",
     title: "CF1775 E — The Human Equation",
