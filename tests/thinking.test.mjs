@@ -51,3 +51,30 @@ test("upgrades the original CF1775E note once and preserves user edits and links
   assert.equal(custom.solutions.length, 2);
   assert.equal(custom.solutions[0].url, "https://example.org/notes");
 });
+
+test("adds only Sheikh C2, keeps a single entry after migration, and links both versions in one article", async () => {
+  const context = loadThinking();
+  const html = vm.runInContext(`
+    const old = structuredClone(seedData);
+    old.problems = old.problems.filter(p => p.problemId !== "1732C2");
+    state.data = migrateCatalog(migrateCatalog(old));
+    state.query = "CF1732C2";
+    renderKnowledge();
+    els.knowledgeContent.innerHTML;
+  `, context);
+  const problems = vm.runInContext('state.data.problems.filter(p => p.knowledge.includes("thinking") && /^1732C/.test(p.problemId))', context);
+  assert.equal(problems.length, 1);
+  assert.equal(problems[0].problemId, "1732C2");
+  assert.equal(problems[0].rating, 2100);
+  assert.equal(problems[0].solutions.length, 1);
+  assert.ok(html.includes('href="https://codeforces.com/problemset/problem/1732/C2"'));
+  assert.ok(html.includes('href="https://github.com/Code92007/tijing/blob/main/solutions/cf1732c/cf1732c.md"'));
+  const directory = new URL("../solutions/cf1732c/", import.meta.url);
+  const article = await readFile(new URL("cf1732c.md", directory), "utf8");
+  const blocks = article.split("```cpp\n").slice(1).map(block => block.split("```")[0]);
+  assert.equal(blocks.length, 2);
+  for (const version of [1, 2]) {
+    const source = await readFile(new URL(`cf1732c${version}.cpp`, directory), "utf8");
+    assert.equal(blocks[version - 1], source);
+  }
+});

@@ -21,7 +21,7 @@ const REMOVED_PROBLEM_SOURCES = new Set([
   "codeforces:280c",
   "codeforces:1540b"
 ]);
-const CATALOG_SCHEMA_VERSION = 28;
+const CATALOG_SCHEMA_VERSION = 29;
 
 const softwareTricksTopic = {
   id: "software-tricks",
@@ -69,6 +69,25 @@ const thinkingTopic = {
 };
 
 const thinkingProblems = [
+  {
+    id: "thinking-cf1732-c2",
+    title: "CF1732 C2 — Sheikh (Hard Version)",
+    url: "https://codeforces.com/problemset/problem/1732/C2",
+    oj: "Codeforces",
+    problemId: "1732C2",
+    kind: "training",
+    difficulty: "中等",
+    knowledge: [thinkingTopic.id],
+    rating: 2100,
+    ratingSource: "Codeforces",
+    techniques: ["双指针", "位运算", "前缀和", "前缀异或和"],
+    solutions: [{
+      title: "C1 / C2 中文题解 · 双指针",
+      url: "https://github.com/Code92007/tijing/blob/main/solutions/cf1732c/cf1732c.md",
+      summary: "从区间扩展的单调性推到每次询问只需检查两端的少量非零数，附两版 C++17 代码。"
+    }],
+    note: "Codeforces Round 830 (Div. 2) C2（CF1732C2）。区间扩大时，区间和减异或和不会变小，所以整段就能取到最大值。若删掉一个非零数后价值不变，异或和至少少一个二进制 1。跳过零后，两端合计最多删掉 30 个数，用双指针找最短区间。"
+  },
   {
     id: "thinking-agc057-b",
     title: "AGC057 B — 2A + x",
