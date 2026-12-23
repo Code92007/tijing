@@ -17,4 +17,9 @@ cp -R "$repo_dir/vendor/katex" "$web_root/vendor/"
 install -m 0644 "$repo_dir/config.js" "$web_root/config.js"
 install -m 0644 "$repo_dir/.nojekyll" "$web_root/.nojekyll"
 
+install -d -m 0755 "$web_root/classics"
+for file in index.html classics-base.css classics.css classics.js classics-core.js classics-data.json; do
+  install -m 0644 "$repo_dir/classics/$file" "$web_root/classics/$file"
+done
+
 echo "Published tijing static files to $web_root"

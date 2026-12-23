@@ -4,7 +4,22 @@
   const escape = (value = "") => String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const safeUrl = (value = "") => /^https?:\/\//i.test(value) ? escape(value) : "#";
   const availableYears = (entries) => [...new Set(entries.map((entry) => entry.year))].sort((a, b) => b - a);
-  const matchesProblem = (problem, query) => [problem.contest, problem.site, problem.series, problem.index, problem.title, `${problem.site}${problem.index}`, `${problem.site} ${problem.index}`].join(" ").toLowerCase().includes(query.trim().toLowerCase());
+  const siteAliases = {
+    武汉: ["wuhan", "wh"],
+    荆州: ["jingzhou", "jz"],
+    长春: ["changchun", "cc"],
+    乐山: ["leshan", "ls"],
+    沈阳: ["shenyang", "sy"]
+  };
+  const normalizeSearch = (value = "") => String(value).normalize("NFKC").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}]/gu, "");
+  function matchesProblem(problem, query = "") {
+    const aliases = [problem.site, ...(siteAliases[problem.site] || []), ...(problem.siteAliases || [])];
+    const text = normalizeSearch([
+      problem.contest, problem.site, problem.series, problem.year, problem.index, problem.title,
+      ...aliases.flatMap((site) => [site, `${site}${problem.index}`, `${site}站${problem.index}`])
+    ].join(" "));
+    return String(query).trim().split(/[\s,，]+/).every((word) => text.includes(normalizeSearch(word)));
+  }
 
   function renderProblem(problem, isOpen = () => false) {
     const statement = problem.statement;
@@ -36,6 +51,7 @@
   if (!root.document) return;
 
   let entries = [], selectedYear, error = "", onChange = () => {}, loading = false;
+  let siteQuery = "", globalQuery = "";
   const cache = new Map(), openPanels = new Set();
   let mathPromise;
 
@@ -97,17 +113,40 @@
 
   api.init = (callback) => { onChange = callback; return load(); };
   api.count = () => entries.reduce((sum, entry) => sum + entry.count, 0);
-  api.render = (query = "") => {
+  function renderResults() {
     const data = cache.get(selectedYear);
-    const problems = data?.problems.filter((problem) => matchesProblem(problem, query)) || [];
+    const problems = data?.problems.filter((problem) => matchesProblem(problem, globalQuery) && matchesProblem(problem, siteQuery)) || [];
+    const searching = Boolean(globalQuery.trim() || siteQuery.trim());
+    return `${data ? `<p class="regional-count" role="status" aria-live="polite">${selectedYear} 年 · ${searching ? `找到 ${problems.length} / ` : ""}${data.problems.length} 道题</p>` : ""}
+      <div class="regional-list">${loading ? '<p class="regional-message" role="status">正在载入题单…</p>' : error ? `<p class="regional-message" role="status">${error} <button class="text-button" type="button" data-retry-regionals>重新载入</button></p>` : data ? problems.length ? problems.map((problem) => renderProblem(problem, (key) => openPanels.has(key))).join("") : `<div class="regional-message"><p role="status">当前年份没有匹配的题目，试试题名、赛站或题号。</p>${siteQuery ? '<button class="text-button" type="button" data-clear-regional-search>清空赛站搜索</button>' : ""}</div>` : '<p class="regional-message">这个年份还没有收录题目。</p>'}</div>`;
+  }
+
+  api.render = (query = "") => {
+    globalQuery = query;
+    const data = cache.get(selectedYear);
     return `<section class="section regional-collection" aria-labelledby="regionalCollectionTitle">
       <div class="section-heading regional-heading"><div><div class="topic-kicker">REGIONAL SELECTION</div><h2 id="regionalCollectionTitle">区域赛题单</h2><p>把赛场上值得再想一遍的题，留给下一次训练。</p></div>
         <label class="regional-year">年份<select id="regionalYear" ${loading ? "disabled" : ""} aria-label="选择区域赛题单年份">${availableYears(entries).map((year) => `<option value="${year}" ${year === selectedYear ? "selected" : ""}>${year} 年</option>`).join("")}</select></label>
       </div>
-      ${data ? `<div class="regional-recommendation"><span>推荐理由</span><p>${escape(data.recommendation)}</p></div><p class="regional-count">${selectedYear} 年 · ${query.trim() ? `找到 ${problems.length} / ` : ""}${data.problems.length} 道题</p>` : ""}
-      <div class="regional-list">${loading ? '<p class="regional-message" role="status">正在载入题单…</p>' : error ? `<p class="regional-message" role="status">${error} <button class="text-button" type="button" data-retry-regionals>重新载入</button></p>` : data ? problems.length ? problems.map((problem) => renderProblem(problem, (key) => openPanels.has(key))).join("") : '<p class="regional-message" role="status">当前年份没有匹配的题目，试试题名、赛站或题号。</p>' : '<p class="regional-message">这个年份还没有收录题目。</p>'}</div>
+      <div class="regional-search-row">
+        <label class="regional-search" for="regionalSiteSearch"><span>赛站搜索</span><input id="regionalSiteSearch" type="search" value="${escape(siteQuery)}" placeholder="输入赛站名，如 长春 / changchun" autocomplete="off" aria-describedby="regionalSearchHint" aria-controls="regionalResults" /></label>
+        <p id="regionalSearchHint">支持部分名称、拼音、首字母；多个关键词用空格分隔。</p>
+      </div>
+      ${data ? `<div class="regional-recommendation"><span>推荐理由</span><p>${escape(data.recommendation)}</p></div>` : ""}
+      <div id="regionalResults">${renderResults()}</div>
     </section>`;
   };
+
+  function updateSearchResults() {
+    const results = document.querySelector("#regionalResults");
+    if (results) results.innerHTML = renderResults();
+  }
+
+  document.addEventListener("input", (event) => {
+    if (event.target.id !== "regionalSiteSearch") return;
+    siteQuery = event.target.value;
+    updateSearchResults();
+  });
 
   document.addEventListener("change", (event) => {
     if (event.target.id !== "regionalYear") return;
@@ -119,6 +158,12 @@
   });
   document.addEventListener("click", (event) => {
     if (event.target.closest("[data-retry-regionals]")) { load(); onChange(); }
+    if (event.target.closest("[data-clear-regional-search]")) {
+      siteQuery = "";
+      const input = document.querySelector("#regionalSiteSearch");
+      if (input) { input.value = ""; input.focus(); }
+      updateSearchResults();
+    }
   });
   document.addEventListener("toggle", (event) => {
     const panel = event.target;

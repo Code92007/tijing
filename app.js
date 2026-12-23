@@ -21,7 +21,138 @@ const REMOVED_PROBLEM_SOURCES = new Set([
   "codeforces:280c",
   "codeforces:1540b"
 ]);
-const CATALOG_SCHEMA_VERSION = 10;
+const CATALOG_SCHEMA_VERSION = 26;
+
+const softwareTricksTopic = {
+  id: "software-tricks",
+  name: "软件招题单",
+  parentId: null,
+  group: "collection",
+  color: "#7255a6",
+  description: "难想、易证、偏构造类，attention is all you need",
+  article: {
+    title: "难点在于看见那个关键观察",
+    body: [
+      "收录关键观察隐蔽、偏构造的题：独立思考时很难找到突破口，一旦给出做法，题解却能读懂，构造有严格证明，结果也能验证。",
+      "重点记录注意力为什么没有落到关键结构上、哪个观察打开了局面，以及构造为什么对所有合法输入成立。若记录 AI 的卡点，同时注明模型、尝试条件与失败现象。"
+    ],
+    outline: ["关键观察难以发现", "构造与结论有严格证明", "题解可读，结果可验证"]
+  }
+};
+
+const pinhaotiTopic = {
+  id: "pinhaoti",
+  name: "拼好题题单",
+  parentId: null,
+  group: "collection",
+  color: "#2f7d68",
+  description: "收录群友分享和日常遇到的好题，一起积累值得练习的题目。",
+  article: {
+    title: "把值得一做的好题拼在一起",
+    body: ["不限定知识点或题型，遇到值得练习的题目就收录在这里。可以记录推荐理由、补充题解，也可以在“来自谁”中留下分享者的昵称或来源；来源和备注都可以留空。"],
+    outline: ["收录值得练习的题目", "按需补充备注与题解", "可选记录分享者或来源"]
+  }
+};
+
+const thinkingTopic = {
+  id: "thinking",
+  name: "思维题题单",
+  parentId: null,
+  group: "collection",
+  color: "#b47728",
+  description: "从常见方法中找到关键转化，练习观察、建模与计数思维。",
+  article: {
+    title: "常见方法，关键在于怎么想到",
+    body: ["收录使用常见算法与技巧、但需要关键观察或转化的题目。记录如何从题目条件出发，找到适合处理的表示，再完成推导与证明。"],
+    outline: ["发现关键观察", "选择合适的表示", "完成推导与证明"]
+  }
+};
+
+const thinkingProblems = [
+  {
+    id: "thinking-cf1775-e",
+    title: "CF1775 E — The Human Equation",
+    url: "https://codeforces.com/contest/1775/problem/E",
+    oj: "Codeforces",
+    problemId: "1775E",
+    kind: "training",
+    difficulty: "中等",
+    knowledge: [thinkingTopic.id],
+    rating: 2100,
+    ratingSource: "Codeforces",
+    techniques: ["前缀和", "贪心"],
+    solutions: [],
+    note: "一次交替加减，等价于任选若干个前缀和统一加一或减一。反过来，只要在选中与未选中的分界处交替加减即可。把空前缀的零也算入极差，每次最多缩小一。每次将所有正前缀和减一或所有负前缀和加一，恰好达到这个下界。"
+  },
+  {
+    id: "thinking-cf2297-f",
+    title: "CF2297 F — Left Right, Right Left...",
+    url: "https://codeforces.com/contest/2297/problem/F",
+    oj: "Codeforces",
+    problemId: "2297F",
+    kind: "training",
+    knowledge: [thinkingTopic.id],
+    techniques: ["双指针", "有序集合"],
+    solutions: [],
+    note: "从排好序的结果倒推：移过的奇数只能形成前缀，移过的偶数只能形成后缀。按值去掉最长的全奇前缀和全偶后缀，只需检查剩余元素在原区间中是否递增。合法区间的子区间也合法，用双指针配合有序集合即可维护。"
+  },
+  { id: "thinking-cf1406-e", title: "CF1406 E — Deleting Numbers", url: "https://codeforces.com/contest/1406/problem/E", oj: "Codeforces", problemId: "1406E", kind: "training", difficulty: "困难", knowledge: [thinkingTopic.id], rating: 2600, ratingSource: "Codeforces", techniques: ["交互", "分块", "素数分布", "猜数"], note: "Codeforces Round #670 (Div. 2) E。利用目标数不会被删除的性质，对比本地模拟与实际集合大小；按素数分块批量删除，出现差异后再定位目标的质因子，并询问素数幂恢复答案。关键是用批量检测节省交互次数。", solutions: [{ title: "小衣同学：交互、分块与素数分布", url: "https://blog.csdn.net/Code92007/article/details/108671112" }] }, {
+  id: "thinking-cf2293-e",
+  title: "CF2293 E — Subsegment Inversion",
+  url: "https://codeforces.com/contest/2293/problem/E",
+  oj: "Codeforces",
+  problemId: "2293E",
+  kind: "training",
+  knowledge: [thinkingTopic.id],
+  techniques: ["异或差分", "随机哈希", "计数"],
+  solutions: [],
+  note: "区间翻转经异或差分转为两个边界变化，再通过各翻转一位的相遇计数统计答案。方法常见，考察表示转化与去重计数；实现异或哈希时需避免直接使用 MT19937 的线性输出。"
+}];
+
+const collectionTopics = [softwareTricksTopic, thinkingTopic, pinhaotiTopic];
+
+function isCollectionTopic(id) {
+  return collectionTopics.some((topic) => topic.id === id);
+}
+
+function topicRoute(id) {
+  return isCollectionTopic(id) ? id : "knowledge";
+}
+
+const pinhaotiProblems = [
+  { id: "pinhaoti-arc228-a", title: "ARC228 A — Row and Col swap", url: "https://atcoder.jp/contests/arc228/tasks/arc228_a", oj: "AtCoder", problemId: "ARC228 A", difficulty: "困难", recommendedBy: "XK" },
+  { id: "pinhaoti-arc217-b", title: "ARC217 B — Not High Element", url: "https://atcoder.jp/contests/arc217/tasks/arc217_b", oj: "AtCoder", problemId: "ARC217 B", difficulty: "困难", recommendedBy: "XK" },
+  { id: "pinhaoti-qoj6789", title: "QOJ6789 — Yet Another Game of Stones", url: "https://qoj.ac/contest/1301/problem/6789", oj: "QOJ", problemId: "6789", difficulty: "中等", recommendedBy: "自渡" },
+  { id: "pinhaoti-cf2164-e", title: "CF2164 E — Journey", url: "https://codeforces.com/contest/2164/problem/E", oj: "Codeforces", problemId: "2164E", difficulty: "中等", rating: 2300, ratingSource: "Codeforces", recommendedBy: "松鼠", solutions: [{ title: "官方题解", url: "https://codeforces.com/blog/entry/148126" }] },
+  { id: "pinhaoti-arc194-d", title: "ARC194 D — Reverse Brackets", url: "https://atcoder.jp/contests/arc194/tasks/arc194_d", oj: "AtCoder", problemId: "ARC194 D", difficulty: "困难", recommendedBy: "CuteCube" }
+].map((problem) => ({ kind: "training", knowledge: [pinhaotiTopic.id], techniques: [], solutions: [], note: "", ...problem }));
+
+const softwareTricksProblems = [
+  { id: "software-arc225-e", title: "ARC225 E — Gap Swap (hard)", url: "https://atcoder.jp/contests/arc225/tasks/arc225_e", oj: "AtCoder", problemId: "ARC225 E", note: "AtCoder Regular Contest 225 · E。关键势能难以发现，找到后可构造达到下界的交换过程，严格证明最优值。", solutions: [{ title: "官方题解", url: "https://atcoder.jp/contests/arc225/editorial/23444" }] },
+  { id: "software-ccpc2026-changchun-l", title: "2026 CCPC 长春站 L — 故事", url: "https://qoj.ac/contest/4582/problem/22921", oj: "QOJ", problemId: "22921", note: "第十二届 CCPC 长春站 · L。全局回文消除可化成局部规则与交错段抵消，关键转化隐蔽，结论有构造性证明。", solutions: [{ title: "官方题解（整场讲义）", url: "https://qoj.ac/download.php?type=attachments&id=4582&r=1" }] },
+  { id: "software-luogu-u752318", title: "U752318 — 青蛙跳", url: "https://www.luogu.com.cn/problem/U752318", oj: "洛谷", problemId: "U752318", note: "不同跳长避开 n−1 个雷点。难点是同时维持跳长与雷点数量的归纳条件；构造给出后可逐步证明、检验。" },
+  { id: "software-cf958-e3", title: "CF958 E3 — Guard Duty (hard)", url: "https://codeforces.com/contest/958/problem/E3", oj: "Codeforces", problemId: "958E3", note: "Helvetic Coding Contest 2018 · E3。推荐凸包版构造：平衡切分与凸包边配对，结构难发现，递归正确性易核查。", rating: 2700, ratingSource: "Codeforces", solutions: [{ title: "小衣同学：凸包构造", url: "https://blog.csdn.net/Code92007/article/details/142625064" }, { title: "官方题解", url: "https://assets.codeforces.com/files/helvetic/helvetic-coding-contest-2018-editorial.pdf" }] },
+  { id: "software-agc066-a", title: "AGC066 A — Adjacent Difference", url: "https://atcoder.jp/contests/agc066/tasks/agc066_a", oj: "AtCoder", problemId: "AGC066 A", note: "设计两套互补的舍入方案，以代价之和控制预算。难点是想到这对构造，合法性与代价证明都很简洁。", solutions: [{ title: "小衣同学：互补构造", url: "https://blog.csdn.net/Code92007/article/details/137250788" }, { title: "官方题解", url: "https://atcoder.jp/contests/agc066/editorial/9709" }] },
+  { id: "software-uva11129", title: "UVA11129 — An antiarithmetic permutation", url: "https://vjudge.net/problem/UVA-11129", oj: "UVa", problemId: "11129", note: "把反等差排列按奇偶分块后递归，跨块由奇偶性排除，块内再缩放归纳；关键观察隐蔽，构造与证明简短。", solutions: [{ title: "小衣同学：奇偶分治", url: "https://blog.csdn.net/Code92007/article/details/104402991" }] },
+  { id: "software-xiaomi2020-g", title: "2020 ICPC·小米网络选拔赛 G — Tree Projection", url: "https://ac.nowcoder.com/acm/contest/7501/G", oj: "牛客", problemId: "7501 G", note: "从 DFS 序的逆序构造出发，维护一条链，再结合拓扑次序决定连接方式；构造方向隐蔽，两种遍历次序可分别归纳验证。", solutions: [{ title: "小衣同学：逆序构树", url: "https://blog.csdn.net/Code92007/article/details/109383774" }] },
+  { id: "software-gym103627-c", title: "Open Cup Daejeon C — AND PLUS OR", url: "https://codeforces.com/gym/103627/problem/C", oj: "GYM", problemId: "103627C", note: "将全局违反不等式的集合对，逐步缩小成少数位的局部证据。难点是发现局部化，证明由简单不等式串联。", solutions: [{ title: "小衣同学：局部化观察", url: "https://blog.csdn.net/Code92007/article/details/137160798" }] },
+  { id: "software-cf618-f", title: "CF618 F — Double Knapsack", url: "https://codeforces.com/contest/618/problem/F", oj: "Codeforces", problemId: "618F", note: "先把任意子集收紧为连续段，再从前缀和之差与鸽巢原理构造等和子集；关键转化难想，结果容易验证。", rating: 3000, ratingSource: "Codeforces", solutions: [{ title: "小衣同学：前缀和构造", url: "https://blog.csdn.net/Code92007/article/details/113486909" }, { title: "官方题解", url: "https://codeforces.com/blog/entry/23142" }] },
+  { id: "software-gdcpc2024-d", title: "2024 广东省赛 D — 马", url: "https://kedacun.ac/p/1512?tid=66515de15fc569b8daa8f4e2", oj: "HydroOJ", problemId: "1512", note: "利用中国象棋的蹩马腿规则，将摆放转成矩形挖角与三角形数分解；几何构造和数论之间的联系隐蔽，结果可直接检查。", solutions: [{ title: "小衣同学：矩形挖角构造", url: "https://blog.csdn.net/Code92007/article/details/139412305" }] },
+  { id: "software-agc066-b", title: "AGC066 B — Decreasing Digit Sums", url: "https://atcoder.jp/contests/agc066/tasks/agc066_b", oj: "AtCoder", problemId: "AGC066 B", note: "从反复乘 2 逆向想到 5 的幂，再通过拼接抵消数位和的局部上升；发现过程很巧，构造结果可逐次乘 2 验证。", solutions: [{ title: "小衣同学：逆向与拼接", url: "https://blog.csdn.net/Code92007/article/details/137250903" }, { title: "官方题解", url: "https://atcoder.jp/contests/agc066/editorial/9710" }] },
+  { id: "software-cf297-c", title: "CF297 C — Splitting the Uniqueness", url: "https://codeforces.com/problemset/problem/297/C", oj: "Codeforces", problemId: "297C", note: "排序后分成三段，前两段分别保证一个数组互异，第三段通过反向赋值同时保证两者互异；难点在于分配三段职责，证明只需单调性与值域分离。", rating: 2400, ratingSource: "Codeforces", solutions: [{ title: "孤注一智：三段构造", url: "https://zhuanlan.zhihu.com/p/2053581230944286167" }, { title: "官方题解", url: "https://codeforces.com/blog/entry/7437" }] },
+  { id: "software-cf741-c", title: "CF741 C — Arpa’s overnight party and Mehrdad’s silent entering", url: "https://codeforces.com/problemset/problem/741/C", oj: "Codeforces", problemId: "741C", note: "主动加强条件，要求相邻座位成对异色；新增配对与原配对组成偶数交替环，二染色便同时满足所有限制。妙点在于增加约束反而得到必有解的简单构造。", rating: 2600, ratingSource: "Codeforces", solutions: [{ title: "孤注一智：主动加强约束", url: "https://zhuanlan.zhihu.com/p/2092790627243185723" }, { title: "官方题解", url: "https://codeforces.com/blog/entry/48871" }] },
+  { id: "software-cf1545-c", title: "CF1545 C — AquaMoon and Permutations", url: "https://codeforces.com/problemset/problem/1545/C", oj: "Codeforces", problemId: "1545C", note: "从生成保证中提炼删减后的行数上界，再用鸽巢原理逼出每个列值恰好出现两次；拉丁方的计数与构造由此转成二分图，关键性质链隐蔽而可逐步证明。", rating: 2800, ratingSource: "Codeforces", solutions: [{ title: "孤注一智：拉丁方转二分图", url: "https://zhuanlan.zhihu.com/p/2057122102038246312" }, { title: "官方题解", url: "https://codeforces.com/blog/entry/92739" }] },
+  { id: "software-xian2026-warmup-c", title: "2026 ICPC 西安站热身赛 C — Cryogenic", url: "https://qoj.ac/contest/4597/problem/24251", oj: "QOJ", problemId: "24251", note: "把信息位与相邻位异或交错编码，让下一列提供第三个候选；相邻 2×2 至多一处错误，多数表决即可恢复。局部校验的重复利用很难想到，正确性可按列归纳。", solutions: [{ title: "孤注一智：局部纠错构造", url: "https://zhuanlan.zhihu.com/p/2094856078160933971" }] },
+  { id: "software-arc214-d", title: "ARC214 D — Distinct Sum Grid Path", url: "https://atcoder.jp/contests/arc214/tasks/arc214_d", oj: "AtCoder", problemId: "ARC214 D", note: "把路径和互异转成组合对象的字典序排名，用被跳过分支的路径数设计格权；每条路径得到独有排名，数值上界也由路径总数控制。", solutions: [{ title: "孤注一智：路径排名构造", url: "https://zhuanlan.zhihu.com/p/2102151925789626915" }, { title: "官方题解", url: "https://atcoder.jp/contests/arc214/editorial/15858" }] },
+  { id: "software-nowcoder145205-a", title: "2026 大连海事大学程序设计竞赛 A — acm战士", url: "https://ac.nowcoder.com/acm/contest/145205/A", oj: "牛客", problemId: "145205 A", techniques: ["通信构造", "排列编码", "取模"], note: "用编号和模 5 选择底牌，将删除展示牌后的排名拆成商和余数：余数由牌面推出，商用排列编码，另留升序表示 JOKER。关键是同时设计藏牌规则与编码，构造与解码可直接互证。" }
+].map((problem) => ({ kind: "training", difficulty: "困难", knowledge: [softwareTricksTopic.id], techniques: [], solutions: [], ...problem }));
+
+const softwareTricksInitialNotes = {
+  "software-arc225-e": "AtCoder Regular Contest 225 · E。",
+  "software-ccpc2026-changchun-l": "第十二届中国大学生程序设计竞赛 · 长春站 · L。",
+  "software-luogu-u752318": "洛谷 · U752318。",
+  "software-cf958-e3": "Helvetic Coding Contest 2018 · online mirror（teams allowed, unrated）· E3。"
+};
 
 const defaultDpSubtopics = [
   { id: "dp-linear", name: "线性 DP", color: "#4f78b5", description: "沿序列或阶段推进状态，处理前缀、子序列与多状态转移。" },
@@ -148,6 +279,7 @@ const reviewedDpProblems = [
   createDpProblem("n07", "training", "2022 ICPC 济南站 J - Skills", "https://codeforces.com/gym/104076/problem/J", "GYM", "104076J", "困难", ["dp-linear"], ["根号分治", "松弛", "复杂度优化"], "按状态规模分层处理松弛，优化技巧保留为标签而非独立分组。"),
   createDpProblem("n08", "training", "ARC164 D - 1D Coulomb", "https://atcoder.jp/contests/arc164/tasks/arc164_d", "AtCoder", "ARC164 D", "困难", ["dp-linear"], ["组合计数", "前缀状态", "括号结构"], "把全局约束改写为前缀状态，在逐位递推中完成组合计数。"),
   createDpProblem("n09", "training", "ABC279 G - At Most 2 Colors", "https://atcoder.jp/contests/abc279/tasks/abc279_g", "AtCoder", "ABC279 G", "困难", ["dp-linear"], ["计数 DP", "滑动窗口", "前缀和优化"], "维护最近颜色约束，用滑动窗口和前缀和加速计数转移。"),
+  createDpProblem("arc128-d", "training", "ARC128 D - Neq Neq", "https://atcoder.jp/contests/arc128/tasks/arc128_d", "AtCoder", "ARC128 D", "困难", ["dp-linear", "dp-counting"], ["合法前驱", "交替段", "前缀和优化", "滚动 DP"], "吃球后按剩余编号集合计数。固定最后两个保留位置，用两值交替段解释合法前驱为什么可能不连续，再用前缀和合并转移。"),
   createDpProblem("n10", "training", "CF1739E - Cleaning Robot", "https://codeforces.com/contest/1739/problem/E", "Codeforces", "1739E", "困难", ["dp-linear"], ["局部状态", "分类讨论", "滚动 DP"], "用小规模局部状态覆盖所有清扫关系，重点检查转移是否完整。"),
   createDpProblem("n11", "classic", "CF1582F2 - Korney Korneevich and XOR", "https://codeforces.com/contest/1582/problem/F2", "Codeforces", "1582F2", "困难", ["dp-linear"], ["值域状态", "XOR", "可达性 DP"], "用值域上的最小末尾值表示可达 XOR，消除对子序列位置的显式记录。"),
   createDpProblem("n12", "training", "CF1542E2 - Abnormal Permutation Pairs", "https://codeforces.com/contest/1542/problem/E2", "Codeforces", "1542E2", "困难", ["dp-linear"], ["排列计数", "组合数学", "贡献 DP"], "围绕排列对的贡献设计计数状态，组合推导和递推结合紧密。"),
@@ -217,6 +349,18 @@ const reviewedDpProblems = [
 ];
 
 const defaultDpProblems = [
+  {
+    id: "dp-monotonicity-nowcoder144502-j",
+    title: "【小茵杯】Concerine Cup 1 J - Fire in the String (Hard Version)",
+    url: "https://ac.nowcoder.com/acm/contest/144502/J",
+    oj: "牛客",
+    problemId: "144502 J",
+    difficulty: "困难",
+    knowledge: ["dp-linear", "dp-optimization", "dp-decision-monotonicity"],
+    techniques: ["预算 DP", "状态单调性", "最近出现位置", "贡献统计"],
+    kind: "training",
+    note: "利用 f≤100 按预算维护最早左端点；由截短不增代价的单调性，末段只需枚举每种字符数对应的最长合法后缀，再按预算统计所有子串贡献。"
+  },
   {
     id: "dp-c01-abc275-f",
     title: "ABC275 F - Erase Subarrays",
@@ -491,6 +635,7 @@ const dpProblemRatings = [
   ["dp-n05", 2349, "AtCoder Problems"],
   ["dp-n08", 1963, "AtCoder Problems"],
   ["dp-n09", 2431, "AtCoder Problems"],
+  ["dp-arc128-d", 2554, "AtCoder Problems"],
   ["dp-n10", 2400, "Codeforces"],
   ["dp-n11", 2400, "Codeforces"],
   ["dp-n12", 2700, "Codeforces"],
@@ -629,10 +774,11 @@ const seedData = {
         outline: ["明确局部选择", "尝试交换论证", "确认子问题结构"]
       }
     },
+    ...collectionTopics,
     ...defaultDpSubtopics,
     ...defaultDpCustomTopics
   ],
-  problems: structuredClone(defaultDpProblems),
+  problems: structuredClone([...defaultDpProblems, ...softwareTricksProblems, ...thinkingProblems, ...pinhaotiProblems]),
   contests: []
 };
 
@@ -644,6 +790,8 @@ const ojStyles = {
   HDU: { short: "HD", color: "#3973a8", bg: "#e8f0f7" },
   计蒜客: { short: "JS", color: "#8a5a2f", bg: "#f5eadf" },
   POJ: { short: "PO", color: "#4b8063", bg: "#e7f0eb" },
+  UVa: { short: "UV", color: "#536f94", bg: "#e8edf6" },
+  HydroOJ: { short: "HY", color: "#3973a8", bg: "#e8f0f7" },
   QOJ: { short: "QO", color: "#9b4b5b", bg: "#f7e9ec" },
   GYM: { short: "GYM", color: "#b55a3f", bg: "#faebe5" },
   牛客: { short: "NC", color: "#1f7783", bg: "#e1f0f1" },
@@ -655,8 +803,9 @@ const initialData = loadData();
 const state = {
   data: initialData,
   progress: loadProgress(initialData),
-  route: location.hash === "#contests" ? "contests" : "knowledge",
-  topicId: "graph",
+  route: location.hash === "#contests" ? "contests" : topicRoute(location.hash.slice(1)),
+  topicId: isCollectionTopic(location.hash.slice(1)) ? location.hash.slice(1) : "graph",
+  lastKnowledgeTopicId: "graph",
   query: "",
   classicDifficulty: "全部",
   trainingDifficulty: "全部",
@@ -707,6 +856,9 @@ const els = {
   toast: document.querySelector("#toast"),
   toastText: document.querySelector("#toastText"),
   contestNavCount: document.querySelector("#contestNavCount"),
+  softwareNavCount: document.querySelector("#softwareNavCount"),
+  thinkingNavCount: document.querySelector("#thinkingNavCount"),
+  pinhaotiNavCount: document.querySelector("#pinhaotiNavCount"),
   weeklyProgressText: document.querySelector("#weeklyProgressText"),
   weeklyProgressBar: document.querySelector("#weeklyProgressBar")
 };
@@ -800,7 +952,7 @@ function normalizedProblemUrl(value = "") {
     if (host === "acm.hdu.edu.cn" && url.searchParams.get("pid")) return `hdu:${url.searchParams.get("pid")}`;
     const luoguProblem = path.match(/^\/problem\/([^/]+)$/);
     if (host === "luogu.com.cn" && luoguProblem) return `luogu:${luoguProblem[1]}`;
-    const qojProblem = path.match(/^\/problem\/(\d+)$/);
+    const qojProblem = path.match(/^\/(?:contest\/\d+\/)?problem\/(\d+)$/);
     if (host === "qoj.ac" && qojProblem) return `qoj:${qojProblem[1]}`;
     url.hash = "";
     url.searchParams.sort();
@@ -828,7 +980,7 @@ function mergeProblemRecord(target, incoming) {
     target.solutions.push(solution);
     if (key) solutionKeys.add(key);
   }
-  for (const field of ["title", "url", "oj", "problemId", "difficulty", "kind", "note", "rating", "ratingLabel", "ratingSource"]) {
+  for (const field of ["title", "url", "oj", "problemId", "difficulty", "kind", "note", "recommendedBy", "rating", "ratingLabel", "ratingSource"]) {
     if ((target[field] === undefined || target[field] === null || target[field] === "") && incoming[field] !== undefined) {
       target[field] = incoming[field];
     }
@@ -885,7 +1037,7 @@ function migrateCatalog(data) {
   }));
 
   const topicIdAliases = new Map();
-  for (const defaultTopic of [...defaultDpSubtopics, ...defaultDpCustomTopics]) {
+  for (const defaultTopic of [...collectionTopics, ...defaultDpSubtopics, ...defaultDpCustomTopics]) {
     const expectedParentId = topicIdAliases.get(defaultTopic.parentId) || defaultTopic.parentId;
     const existing = migrated.topics.find((topic) => (
       topic.id === defaultTopic.id
@@ -908,8 +1060,10 @@ function migrateCatalog(data) {
   }
 
   migrated.problems = mergeDuplicateProblems(migrated.problems);
-  for (const defaultProblem of defaultDpProblems) {
+  for (const defaultProblem of [...defaultDpProblems, ...softwareTricksProblems, ...thinkingProblems, ...pinhaotiProblems]) {
     const candidate = structuredClone(defaultProblem);
+    candidate.solutions ||= [];
+    if (candidate.rating !== undefined) candidate.ratingLabel ||= "";
     candidate.knowledge = candidate.knowledge.map((id) => topicIdAliases.get(id) || id);
     const normalizedUrl = normalizedProblemUrl(candidate.url);
     const normalizedSource = normalizedProblemSource(candidate);
@@ -918,9 +1072,16 @@ function migrateCatalog(data) {
       || normalizedProblemUrl(problem.url) === normalizedUrl
       || (normalizedSource && normalizedProblemSource(problem) === normalizedSource)
     ));
-    if (!existing) migrated.problems.push(candidate);
-    else {
+    if (!existing) {
+      // 已有题单也把 Neq Neq 排在 At Most 2 Colors 之后。
+      const after = candidate.id === "dp-arc128-d" ? migrated.problems.findIndex((p) => p.id === "dp-n09") : -1;
+      if (after < 0) migrated.problems.push(candidate);
+      else migrated.problems.splice(after + 1, 0, candidate);
+    } else {
       mergeProblemRecord(existing, candidate);
+      if (softwareTricksInitialNotes[candidate.id] && existing.note === softwareTricksInitialNotes[candidate.id]) {
+        existing.note = candidate.note;
+      }
       if (candidate.rating !== undefined) {
         existing.rating = candidate.rating;
         existing.ratingSource = candidate.ratingSource;
@@ -1028,6 +1189,14 @@ function migrateCatalog(data) {
     !REMOVED_PROBLEM_IDS.has(problem.id)
     && !REMOVED_PROBLEM_SOURCES.has(normalizedProblemSource(problem))
   ));
+  const softwareTopicId = topicIdAliases.get(softwareTricksTopic.id) || softwareTricksTopic.id;
+  migrated.problems = migrated.problems.filter((problem) => {
+    const withdrawn = ["codeforces:1670e", "codeforces:575d"].includes(normalizedProblemSource(problem))
+      || ["codeforces:1670:e", "codeforces:575:d"].includes(normalizedProblemUrl(problem.url));
+    if (!withdrawn || !problem.knowledge.includes(softwareTopicId)) return true;
+    problem.knowledge = problem.knowledge.filter((id) => id !== softwareTopicId);
+    return problem.knowledge.length > 0;
+  });
   migrated.schemaVersion = CATALOG_SCHEMA_VERSION;
   return migrated;
 }
@@ -1280,7 +1449,7 @@ function getTopicName(id) {
 }
 
 function getRootTopics() {
-  return state.data.topics.filter((topic) => !topic.parentId);
+  return state.data.topics.filter((topic) => !topic.parentId && !isCollectionTopic(topic.id));
 }
 
 function getChildTopics(parentId) {
@@ -1450,8 +1619,8 @@ function render() {
   renderSidebar();
   renderTopbar();
   renderAccessControls();
-  if (state.route === "knowledge") renderKnowledge();
-  else renderContests();
+  if (state.route === "contests") renderContests();
+  else renderKnowledge();
   renderIcons();
 }
 
@@ -1483,6 +1652,9 @@ function renderSidebar() {
 
   els.contestNavCount.textContent = state.data.contests.length + (window.TijingRegionals?.count() || 0);
   els.contestNavCount.title = "收藏比赛与区域赛精选题目总数";
+  els.softwareNavCount.textContent = getTopicProblemCount(softwareTricksTopic.id);
+  els.thinkingNavCount.textContent = getTopicProblemCount(thinkingTopic.id);
+  els.pinhaotiNavCount.textContent = getTopicProblemCount(pinhaotiTopic.id);
   document.querySelectorAll("[data-route]").forEach((button) => {
     button.classList.toggle("is-active", button.dataset.route === state.route && button.classList.contains("nav-item"));
   });
@@ -1513,23 +1685,26 @@ function renderSidebarChild(topic, depth) {
 }
 
 function renderTopbar() {
-  if (!location.hash || location.hash === "#contests") {
-    history.replaceState(null, "", state.route === "contests" ? "#contests" : location.pathname + location.search);
+  if (!location.hash || location.hash === "#contests" || isCollectionTopic(location.hash.slice(1))) {
+    const hash = state.route === "contests" || isCollectionTopic(state.route) ? `#${state.route}` : "";
+    history.replaceState(null, "", location.pathname + location.search + hash);
   }
   const topic = getTopic(state.topicId);
   const path = getTopicPath(topic);
-  els.breadcrumb.innerHTML = state.route === "knowledge"
+  els.breadcrumb.innerHTML = isCollectionTopic(state.route)
+    ? `<span>题径</span><i data-lucide="chevron-right"></i><strong>${escapeHtml(topic.name)}</strong>`
+    : state.route === "knowledge"
     ? `<span>知识点题单</span><i data-lucide="chevron-right"></i>${path.slice(0, -1).map((item) => `<span>${escapeHtml(item.name)}</span><i data-lucide="chevron-right"></i>`).join("")}<strong>${escapeHtml(topic.name)}</strong>`
     : `<span>题径</span><i data-lucide="chevron-right"></i><strong>比赛收藏</strong>`;
-  els.globalSearch.placeholder = state.route === "knowledge" ? "搜索题目、OJ 或标签" : "搜索比赛、赛站、题名或题号";
-  els.knowledgeView.hidden = state.route !== "knowledge";
+  els.globalSearch.placeholder = state.route === "contests" ? "搜索比赛、赛站、题名或题号" : "搜索题目、OJ 或标签";
+  els.knowledgeView.hidden = state.route === "contests";
   els.contestView.hidden = state.route !== "contests";
   renderSyncStatus();
 }
 
 function renderAccessControls() {
   const admin = canAdminEdit();
-  els.sidebarAddButton.hidden = !admin;
+  els.sidebarAddButton.hidden = !admin || state.route !== "knowledge";
   if (admin) {
     els.addButton.innerHTML = `<i data-lucide="plus"></i><span>新建</span><i data-lucide="chevron-down" class="chevron"></i>`;
     els.addMenu.innerHTML = `
@@ -1553,12 +1728,12 @@ function renderAccessControls() {
 function matchesQuery(problem) {
   const q = state.query.trim().toLowerCase();
   if (!q) return true;
-  const text = [problem.title, problem.problemId, problem.oj, problem.note, ...(problem.techniques || []), ...problem.knowledge.map(getTopicName)].join(" ").toLowerCase();
+  const text = [problem.title, problem.problemId, problem.oj, problem.note, problem.recommendedBy, ...(problem.techniques || []), ...problem.knowledge.map(getTopicName)].join(" ").toLowerCase();
   return text.includes(q);
 }
 
 function renderTags(ids, max = ids.length) {
-  return ids.slice(0, max).map((id) => `<span class="tag">${escapeHtml(getTopicDisplayName(id))}</span>`).join("");
+  return ids.filter((id) => !isCollectionTopic(id)).slice(0, max).map((id) => `<span class="tag">${escapeHtml(getTopicDisplayName(id))}</span>`).join("");
 }
 
 function renderTechniqueTags(tags = [], max = tags.length) {
@@ -1673,8 +1848,13 @@ function renderProblemTable(problems, { scope, showProgress }) {
   const filterKey = scope === "classic" ? "classicDifficulty" : "trainingDifficulty";
   const filtered = problems.filter((problem) => state[filterKey] === "全部" || problem.difficulty === state[filterKey]);
   const showActions = canAdminEdit();
-  const columnCount = 4 + (showProgress ? 1 : 0) + (showActions ? 1 : 0);
+  const showKnowledge = !isCollectionTopic(state.route) || filtered.some((problem) => problem.knowledge.some((id) => !isCollectionTopic(id)));
+  const showRecommendedBy = state.route === pinhaotiTopic.id || problems.some((problem) => problem.recommendedBy);
+  const columnCount = 3 + Number(showKnowledge) + Number(showRecommendedBy) + (showProgress ? 1 : 0) + (showActions ? 1 : 0);
   const emptyTitle = scope === "classic" ? "暂无匹配的经典例题" : "暂无匹配的训练题";
+  const emptyState = state.route === pinhaotiTopic.id && !problems.length && !state.query.trim()
+    ? renderEmpty("还没有收录题目", canAdminEdit() ? "点击“收录题目”，添加第一道好题；来源和备注都可留空。" : "好题陆续收录，欢迎通过“投稿”分享。")
+    : renderEmpty(emptyTitle, "试试切换难度或更换搜索词。");
   return `
     <div class="training-panel problem-panel">
       <div class="training-toolbar">
@@ -1683,26 +1863,30 @@ function renderProblemTable(problems, { scope, showProgress }) {
         </div>
         <span class="training-count">${filtered.length} problems</span>
       </div>
-      ${filtered.length ? `
+      ${filtered.length || state.route === pinhaotiTopic.id ? `
         <table class="problem-table ${showProgress ? "is-training" : "is-classic"}">
-          <thead><tr>${showProgress ? "<th>状态</th>" : ""}<th>题目</th><th>难度</th><th class="knowledge-column">知识点</th><th>备注</th>${showActions ? "<th class=\"actions-column\"><span class=\"sr-only\">操作</span></th>" : ""}</tr></thead>
+          <thead><tr>${showProgress ? "<th>状态</th>" : ""}<th>题目</th><th>难度</th>${showKnowledge ? `<th class="knowledge-column">知识点</th>` : ""}${showRecommendedBy ? `<th class="recommended-by-column">来自谁</th>` : ""}<th>备注</th>${showActions ? "<th class=\"actions-column\"><span class=\"sr-only\">操作</span></th>" : ""}</tr></thead>
           <tbody>
             ${filtered.map((problem) => `
               <tr class="problem-row">
                 ${showProgress ? `<td class="status-cell"><button class="status-check ${isProblemDone(problem) ? "is-done" : ""}" data-toggle-done="${problem.id}" aria-label="${isProblemDone(problem) ? "标记为未完成" : "标记为已完成"}" title="${isProblemDone(problem) ? "已完成" : "未完成"}"><i data-lucide="check"></i></button></td>` : ""}
                 <td class="problem-cell"><div class="table-title">${ojMark(problem.oj)}<div><a href="${escapeHtml(problemDisplayUrl(problem))}" target="_blank" rel="noreferrer">${escapeHtml(problem.title)}</a><div class="problem-id">${escapeHtml(problem.problemId || problem.oj)}</div></div></div></td>
                 <td class="difficulty-column"><div class="difficulty-cell"><span class="difficulty ${difficultyClass(problem.difficulty)}">${escapeHtml(problem.difficulty)}</span>${renderRatingDisclosure(problem)}</div></td>
-                <td class="knowledge-column" data-label="知识点"><div class="table-tags">${renderTags(problem.knowledge)}</div></td>
+                ${showKnowledge ? `<td class="knowledge-column" data-label="知识点"><div class="table-tags">${renderTags(problem.knowledge)}</div></td>` : ""}
+                ${showRecommendedBy ? `<td class="recommended-by-column" data-label="来自谁">${escapeHtml(problem.recommendedBy || "—")}</td>` : ""}
                 <td class="table-note" data-label="备注"><div class="table-note-copy">${escapeHtml(problem.note || "")}</div>${problem.techniques?.length ? `<div class="table-techniques">${renderTechniqueTags(problem.techniques)}</div>` : ""}${renderSolutionLinks(problem)}</td>
                 ${showActions ? `<td class="table-actions">${renderEntryActions("problem", problem.id, problem.title)}</td>` : ""}
               </tr>`).join("")}
+            ${!filtered.length ? `<tr><td colspan="${columnCount}">${emptyState}</td></tr>` : ""}
           </tbody>
-        </table>` : `<div class="table-empty" style="--table-columns:${columnCount}">${renderEmpty(emptyTitle, "试试切换难度或更换搜索词。")}</div>`}
+        </table>` : `<div class="table-empty" style="--table-columns:${columnCount}">${emptyState}</div>`}
     </div>`;
 }
 
 function renderKnowledge() {
   const topic = getTopic(state.topicId);
+  const isSoftwareTricks = topic.id === softwareTricksTopic.id;
+  const isCollection = isCollectionTopic(topic.id);
   const parent = getParentTopic(topic);
   const topicProblems = state.data.problems.filter((problem) => problemBelongsToTopic(problem, topic.id) && matchesQuery(problem));
   const classics = topicProblems.filter((problem) => problem.kind === "classic");
@@ -1715,25 +1899,24 @@ function renderKnowledge() {
       <header class="topic-hero">
         <div class="topic-hero-main">
           <div class="topic-kicker-row">
-            <div class="topic-kicker"><span class="topic-dot" style="--topic-color:${topic.color}"></span>${topic.group === "custom" ? "MY TOPIC" : parent ? "SUBTOPIC" : "KNOWLEDGE PATH"}</div>
+            <div class="topic-kicker"><span class="topic-dot" style="--topic-color:${topic.color}"></span>${isCollection ? "CURATED SELECTION" : topic.group === "custom" ? "MY TOPIC" : parent ? "SUBTOPIC" : "KNOWLEDGE PATH"}</div>
             <div class="topic-heading-actions">
               <div class="topic-export">
-                <button class="entry-action" data-toggle-export-menu aria-label="导出${escapeHtml(topic.name)}题单" aria-haspopup="menu" aria-expanded="false" title="导出题单"><i data-lucide="download"></i></button>
+                <button class="entry-action" data-toggle-export-menu aria-label="导出${escapeHtml(topic.name)}${topic.name.endsWith("题单") ? "" : "题单"}" aria-haspopup="menu" aria-expanded="false" title="导出题单"><i data-lucide="download"></i></button>
                 <div class="topic-export-menu" role="menu">
                   <button role="menuitem" data-export-topic="${escapeHtml(topic.id)}" data-export-format="json"><i data-lucide="file-json-2"></i><span>JSON 数据文件</span></button>
                   <button role="menuitem" data-export-topic="${escapeHtml(topic.id)}" data-export-format="pdf"><i data-lucide="file-text"></i><span>PDF 分享版</span></button>
                 </div>
               </div>
-              ${!parent && canAdminEdit() ? `<button class="entry-action" data-add="topic" data-parent-id="${topic.id}" data-topic-group="custom" aria-label="在${escapeHtml(topic.name)}下新增子专题" title="新增子专题"><i data-lucide="folder-plus"></i></button>` : ""}
-              ${renderEntryActions("topic", topic.id, topic.name)}
+              ${!isCollection && !parent && canAdminEdit() ? `<button class="entry-action" data-add="topic" data-parent-id="${topic.id}" data-topic-group="custom" aria-label="在${escapeHtml(topic.name)}下新增子专题" title="新增子专题"><i data-lucide="folder-plus"></i></button>` : ""}
+              ${!isCollection ? renderEntryActions("topic", topic.id, topic.name) : ""}
             </div>
           </div>
           <h1>${escapeHtml(topic.name)}</h1>
           ${parent ? `<button class="parent-topic-link" data-topic="${parent.id}"><i data-lucide="corner-up-left"></i>${escapeHtml(parent.name)}</button>` : ""}
           <p>${escapeHtml(topic.description)}</p>
           <div class="topic-meta">
-            <span><i data-lucide="book-open"></i>${classics.length} 道经典例题</span>
-            <span><i data-lucide="swords"></i>${training.length} 道实战训练</span>
+            ${isCollection ? `<span><i data-lucide="sparkles"></i>${topicProblems.length} 道精选题目</span>` : `<span><i data-lucide="book-open"></i>${classics.length} 道经典例题</span><span><i data-lucide="swords"></i>${training.length} 道实战训练</span>`}
           </div>
         </div>
         <div class="hero-stat" aria-label="学习进度">
@@ -1746,41 +1929,41 @@ function renderKnowledge() {
 
       <section class="section">
         <div class="section-heading">
-          <div><h2>知识导读</h2><p>先建立框架，再进入题目。</p></div>
+          <div><h2>${isSoftwareTricks ? "收录标准" : isCollection ? "题单说明" : "知识导读"}</h2><p>${isSoftwareTricks ? "把难以想到、却能讲清楚的观察留下来。" : isCollection ? "好题一起分享，来源随手记录。" : "先建立框架，再进入题目。"}</p></div>
           ${canAdminEdit() ? `<button class="text-button" data-add="article"><i data-lucide="pencil-line"></i>编辑内容</button>` : ""}
         </div>
         <div class="lesson-layout">
           <article class="lesson-article">
-            <span class="article-label"><i data-lucide="bookmark"></i> 学习笔记</span>
+            <span class="article-label"><i data-lucide="bookmark"></i> ${isCollection ? "选题说明" : "学习笔记"}</span>
             <h3>${escapeHtml(article.title)}</h3>
-            <div class="lesson-body ${state.lessonExpanded ? "is-expanded" : ""}">
+            <div class="lesson-body ${isCollection || state.lessonExpanded ? "is-expanded" : ""}">
               ${article.body.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join("")}
             </div>
-            <button class="text-button lesson-expand" id="lessonExpand">
+            ${!isCollection ? `<button class="text-button lesson-expand" id="lessonExpand">
               ${state.lessonExpanded ? "收起" : "继续阅读"}<i data-lucide="${state.lessonExpanded ? "chevron-up" : "chevron-down"}"></i>
-            </button>
+            </button>` : ""}
           </article>
           <aside class="lesson-aside">
-            <h4>本节脉络</h4>
+            <h4>${isSoftwareTricks ? "选题特点" : isCollection ? "收录方式" : "本节脉络"}</h4>
             <ol>${article.outline.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ol>
           </aside>
         </div>
       </section>
 
-      <section class="section">
+      ${!isCollection ? `<section class="section">
         <div class="section-heading">
           <div><h2>经典例题</h2><p>用少量代表题掌握核心模型。</p></div>
           ${canAdminEdit() ? `<button class="text-button" data-add="problem" data-kind="classic"><i data-lucide="plus"></i>添加例题</button>` : ""}
         </div>
         ${renderProblemTable(classics, { scope: "classic", showProgress: false })}
-      </section>
+      </section>` : ""}
 
       <section class="section">
         <div class="section-heading">
-          <div><h2>实战训练</h2><p>完成后点亮状态，保留自己的练习节奏。</p></div>
-          ${canAdminEdit() ? `<button class="text-button" data-add="problem" data-kind="training"><i data-lucide="plus"></i>添加训练</button>` : ""}
+          <div><h2>${isCollection ? "收录题目" : "实战训练"}</h2><p>${isSoftwareTricks ? "先独立想一想，再对照题解中的关键观察。" : "完成后点亮状态，保留自己的练习节奏。"}</p></div>
+          ${canAdminEdit() ? `<button class="text-button" data-add="problem" data-kind="training"><i data-lucide="plus"></i>${isCollection ? "收录题目" : "添加训练"}</button>` : ""}
         </div>
-        ${renderProblemTable(training, { scope: "training", showProgress: true })}
+        ${renderProblemTable(isCollection ? topicProblems : training, { scope: "training", showProgress: true })}
       </section>
     </div>`;
 }
@@ -1878,6 +2061,12 @@ function renderEmpty(title, body) {
 }
 
 function navigate(route) {
+  if (isCollectionTopic(route)) {
+    if (!isCollectionTopic(state.topicId)) state.lastKnowledgeTopicId = state.topicId;
+    state.topicId = route;
+  } else if (route === "knowledge" && isCollectionTopic(state.topicId)) {
+    state.topicId = state.lastKnowledgeTopicId;
+  }
   state.route = route;
   state.query = "";
   els.globalSearch.value = "";
@@ -1985,9 +2174,10 @@ function getFormFields(type) {
         <label class="field"><span>建议难度</span><select name="difficulty">${["简单", "中等", "困难"].map((item) => `<option>${item}</option>`).join("")}</select></label>
         <fieldset class="field"><legend>建议区域</legend><div class="radio-row"><label class="radio-option"><input type="radio" name="kind" value="classic" />经典例题</label><label class="radio-option"><input type="radio" name="kind" value="training" checked />实战训练</label></div></fieldset>
       </div>
-      <fieldset class="field"><legend>知识点（可多选）</legend><div class="checkbox-grid">${topicCheckboxes([state.topicId])}</div></fieldset>
+      <fieldset class="field"><legend>所属题单 / 知识点（可多选）</legend><div class="checkbox-grid">${topicCheckboxes([state.topicId])}</div></fieldset>
       <label class="field"><span>技巧标签</span><input name="techniques" maxlength="300" placeholder="状态设计，插入法，前缀和优化" /></label>
-      <label class="field"><span>推荐理由</span><textarea name="note" required maxlength="1200" placeholder="这道题为什么值得收录，关键模型或独特技巧是什么"></textarea></label>
+      <label class="field"><span>来自谁（可选）</span><input name="recommendedBy" maxlength="100" placeholder="群友昵称或其他来源，可留空" /></label>
+      <label class="field"><span>推荐理由（可选）</span><textarea name="note" maxlength="1200" placeholder="这道题为什么值得收录，关键模型或独特技巧是什么"></textarea></label>
       <label class="field"><span>署名（可选）</span><input name="author" maxlength="60" placeholder="昵称" /></label>`;
   }
   if (type === "submit-solution") {
@@ -2009,7 +2199,7 @@ function getFormFields(type) {
   if (type === "problem") {
     const problem = state.data.problems.find((item) => item.id === state.editingId);
     const difficulty = problem?.difficulty || "中等";
-    const kind = problem?.kind || state.modalContext.kind || "classic";
+    const kind = problem?.kind || state.modalContext.kind || (isCollectionTopic(state.topicId) ? "training" : "classic");
     const ratingSource = problem?.ratingSource || "";
     return `
       <label class="field"><span>题目名称</span><input name="title" required value="${escapeHtml(problem?.title || "")}" placeholder="例如：单源最短路径（标准版）" /></label>
@@ -2027,9 +2217,10 @@ function getFormFields(type) {
         <label class="field"><span>评分来源</span><select name="ratingSource"><option value="">无</option>${["Codeforces", "AtCoder Problems", "洛谷"].map((item) => `<option value="${item}" ${item === ratingSource ? "selected" : ""}>${item}</option>`).join("")}</select></label>
       </div>
       <label class="field"><span>等级名称</span><input name="ratingLabel" value="${escapeHtml(problem?.ratingLabel || "")}" placeholder="洛谷可填写：省选/NOI−" /><small>数字评分平台可留空</small></label>
-      <fieldset class="field"><legend>知识点（可多选）</legend><div class="checkbox-grid">${topicCheckboxes(problem?.knowledge || [state.topicId])}</div></fieldset>
+      <fieldset class="field"><legend>所属题单 / 知识点（可多选）</legend><div class="checkbox-grid">${topicCheckboxes(problem?.knowledge || [state.topicId])}</div></fieldset>
       <label class="field"><span>技巧标签</span><input name="techniques" value="${escapeHtml(problem?.techniques?.join("，") || "")}" placeholder="Top-k 转恰选 k 个，等价转化，状态降维" /><small>描述这道题具体值得复用的技巧，使用逗号分隔</small></label>
-      <label class="field"><span>备注</span><textarea name="note" placeholder="这道题值得收录的原因、关键思路或易错点">${escapeHtml(problem?.note || "")}</textarea></label>`;
+      <label class="field"><span>来自谁（可选）</span><input name="recommendedBy" maxlength="100" value="${escapeHtml(problem?.recommendedBy || "")}" placeholder="群友昵称或其他来源，可留空" /></label>
+      <label class="field"><span>备注（可选）</span><textarea name="note" placeholder="这道题值得收录的原因、关键思路或易错点">${escapeHtml(problem?.note || "")}</textarea></label>`;
   }
   if (type === "contest") {
     const contest = state.data.contests.find((item) => item.id === state.editingId);
@@ -2061,7 +2252,7 @@ function getFormFields(type) {
   const topic = getTopic(state.topicId);
   const article = topic.article || { title: "", body: [], outline: [] };
   return `
-    <label class="field"><span>所属知识点</span><select name="topicId">${topicOptions(topic.id)}</select></label>
+    <label class="field"><span>所属题单 / 知识点</span><select name="topicId">${topicOptions(topic.id)}</select></label>
     <label class="field"><span>文章标题</span><input name="title" required value="${escapeHtml(article.title)}" /></label>
     <label class="field"><span>正文</span><textarea class="article-input" name="body" required placeholder="每个段落之间空一行">${escapeHtml(article.body.join("\n\n"))}</textarea><small>使用空行分隔段落</small></label>
     <label class="field"><span>内容脉络</span><input name="outline" value="${escapeHtml(article.outline.join("，"))}" placeholder="要点一，要点二，要点三" /><small>使用逗号分隔</small></label>`;
@@ -2134,6 +2325,7 @@ function renderSubmissionReview() {
         <div class="review-meta">
           ${isProblem ? `<span>${escapeHtml(payload.oj || "其他")}${payload.problemId ? ` · ${escapeHtml(payload.problemId)}` : ""}</span><span>${escapeHtml(payload.kind === "classic" ? "经典例题" : "实战训练")}</span><span>${escapeHtml(knowledge || "未选择知识点")}</span>` : ""}
           ${payload.author ? `<span>投稿人：${escapeHtml(payload.author)}</span>` : ""}
+          ${isProblem && payload.recommendedBy ? `<span>来自谁：${escapeHtml(payload.recommendedBy)}</span>` : ""}
         </div>
         <div class="review-actions">
           <button class="ghost-button" type="button" data-review-action="reject" data-submission-id="${submission.id}"><i data-lucide="x"></i>驳回</button>
@@ -2177,6 +2369,7 @@ function applyApprovedSubmission(submission) {
       knowledge,
       techniques: Array.isArray(payload.techniques) ? payload.techniques.map(String).map((tag) => tag.trim()).filter(Boolean).slice(0, 12) : [],
       kind: payload.kind === "classic" ? "classic" : "training",
+      recommendedBy: String(payload.recommendedBy || "").trim().slice(0, 100),
       note: String(payload.note || "").trim(),
       solutions: []
     });
@@ -2277,6 +2470,7 @@ async function handleSubmit(event) {
           knowledge,
           techniques: form.get("techniques").split(/[，,]/).map((tag) => tag.trim()).filter(Boolean).slice(0, 12),
           note: form.get("note").trim(),
+          recommendedBy: form.get("recommendedBy").trim(),
           author: form.get("author").trim()
         });
       } else {
@@ -2345,7 +2539,7 @@ async function handleSubmit(event) {
     const knowledge = normalizeKnowledgeSelection(form.getAll("knowledge"));
     if (!knowledge.length) {
       els.submitButton.disabled = false;
-      showToast("请至少选择一个知识点");
+      showToast("请至少选择一个所属题单或知识点");
       return;
     }
     const existing = state.data.problems.find((problem) => problem.id === state.editingId);
@@ -2365,13 +2559,14 @@ async function handleSubmit(event) {
       knowledge,
       techniques: form.get("techniques").split(/[，,]/).map((tag) => tag.trim()).filter(Boolean),
       kind: form.get("kind"),
+      recommendedBy: form.get("recommendedBy").trim(),
       note: form.get("note").trim(),
       solutions: existing?.solutions || []
     };
     if (existing) Object.assign(existing, problem);
     else state.data.problems.unshift(problem);
-    state.topicId = knowledge[0];
-    state.route = "knowledge";
+    state.topicId = knowledge.includes(state.topicId) ? state.topicId : knowledge[0];
+    state.route = topicRoute(state.topicId);
     successMessage = existing ? "题目已更新" : "题目已加入题单";
   } else if (type === "contest") {
     const existing = state.data.contests.find((contest) => contest.id === state.editingId);
@@ -2424,7 +2619,7 @@ async function handleSubmit(event) {
       outline: form.get("outline").split(/[，,]/).map((item) => item.trim()).filter(Boolean)
     };
     state.topicId = topic.id;
-    state.route = "knowledge";
+    state.route = topicRoute(topic.id);
     successMessage = "教学内容已更新";
   }
 
@@ -2486,7 +2681,7 @@ document.addEventListener("click", async (event) => {
     const topic = getTopic(state.topicId);
     for (const ancestor of getTopicPath(topic).slice(0, -1)) state.expandedTopics.add(ancestor.id);
     if (getChildTopics(topic.id).length) state.expandedTopics.add(topic.id);
-    state.route = "knowledge";
+    state.route = topicRoute(topic.id);
     state.query = "";
     state.classicDifficulty = "全部";
     state.trainingDifficulty = "全部";
@@ -2631,8 +2826,8 @@ els.syncStatusButton.addEventListener("click", async () => {
 
 els.globalSearch.addEventListener("input", (event) => {
   state.query = event.target.value;
-  if (state.route === "knowledge") renderKnowledge();
-  else renderContests();
+  if (state.route === "contests") renderContests();
+  else renderKnowledge();
   renderIcons();
 });
 
@@ -2660,7 +2855,14 @@ initializeCloud().catch((error) => {
   renderSyncStatus();
 });
 window.addEventListener("hashchange", () => {
-  if (!location.hash || location.hash === "#contests") navigate(location.hash === "#contests" ? "contests" : "knowledge");
+  if (isCollectionTopic(location.hash.slice(1))) {
+    state.lessonExpanded = false;
+    state.classicDifficulty = state.trainingDifficulty = "全部";
+    navigate(location.hash.slice(1));
+  } else if (!location.hash || location.hash === "#contests") {
+    if (!location.hash) state.topicId = "graph";
+    navigate(location.hash === "#contests" ? "contests" : "knowledge");
+  }
 });
 window.TijingRegionals?.init(() => {
   renderSidebar();

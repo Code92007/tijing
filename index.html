@@ -11,8 +11,8 @@
       href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css?v=15" />
-    <link rel="stylesheet" href="regional-problem-sets.css?v=1" />
+    <link rel="stylesheet" href="styles.css?v=16" />
+    <link rel="stylesheet" href="regional-problem-sets.css?v=2" />
   </head>
   <body>
     <div class="app-shell">
@@ -28,6 +28,7 @@
         </div>
 
         <nav class="main-nav" aria-label="主导航">
+          <a class="nav-item" href="classics/" style="text-decoration:none"><i data-lucide="network"></i><span>经典问题先修树</span><span class="nav-count">39</span></a>
           <button class="nav-item is-active" data-route="knowledge">
             <i data-lucide="library-big"></i>
             <span>知识点题单</span>
@@ -36,6 +37,21 @@
             <i data-lucide="trophy"></i>
             <span>比赛收藏</span>
             <span class="nav-count" id="contestNavCount">0</span>
+          </button>
+          <button class="nav-item" data-route="software-tricks">
+            <i data-lucide="sparkles"></i>
+            <span>软件招题单</span>
+            <span class="nav-count" id="softwareNavCount">0</span>
+          </button>
+          <button class="nav-item" data-route="thinking">
+            <i data-lucide="lightbulb"></i>
+            <span>思维题题单</span>
+            <span class="nav-count" id="thinkingNavCount">0</span>
+          </button>
+          <button class="nav-item" data-route="pinhaoti">
+            <i data-lucide="puzzle"></i>
+            <span>拼好题题单</span>
+            <span class="nav-count" id="pinhaotiNavCount">0</span>
           </button>
         </nav>
 
@@ -132,8 +148,8 @@
     <script src="config.js?v=10"></script>
     <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
     <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
-    <script src="problem-set-export.js?v=2"></script>
-    <script src="regional-problem-sets.js?v=1"></script>
-    <script src="app.js?v=16"></script>
+    <script src="problem-set-export.js?v=3"></script>
+    <script src="regional-problem-sets.js?v=2"></script>
+    <script src="app.js?v=32"></script>
   </body>
 </html>

@@ -52,6 +52,7 @@
       knowledge: cleanStringArray(problem.knowledge),
       techniques: cleanStringArray(problem.techniques),
       note: String(problem.note || ""),
+      recommendedBy: String(problem.recommendedBy || ""),
       solutions: Array.isArray(problem.solutions)
         ? problem.solutions.map((solution) => ({
           title: String(solution.title || "题解"),
@@ -182,6 +183,7 @@
     const details = [
       knowledge ? `<div>知识点：${escapeHtml(knowledge)}</div>` : "",
       techniques ? `<div>技巧：${escapeHtml(techniques)}</div>` : "",
+      problem.recommendedBy ? `<div>来自谁：${escapeHtml(problem.recommendedBy)}</div>` : "",
       problem.note ? `<div class="note">备注：${escapeHtml(problem.note)}</div>` : "",
       solutions.length ? `<div class="solutions">题解：${solutions.map((solution) => `<a href="${safeHttpUrl(solution.url)}">${escapeHtml(solution.title || "题解")}</a>`).join(" · ")}</div>` : ""
     ].filter(Boolean).join("");

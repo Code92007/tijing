@@ -4,6 +4,12 @@
 .regional-year { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--ink-soft); white-space: nowrap; }
 .regional-year select { border: 1px solid var(--line-strong); border-radius: 8px; padding: 9px 34px 9px 13px; background: var(--surface); color: var(--ink); }
 .regional-year select:focus-visible, .regional-panel summary:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
+.regional-search-row { margin: 0 0 22px; }
+.regional-search { display: flex; align-items: center; gap: 16px; color: var(--ink-soft); font-size: 13px; }
+.regional-search > span { flex-shrink: 0; font-weight: 500; }
+.regional-search input { width: min(100%, 460px); min-width: 0; padding: 11px 14px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; }
+.regional-search input:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.regional-search-row > p { margin: 9px 0 0; color: var(--ink-soft); font-size: 12px; line-height: 1.7; }
 .regional-recommendation { display: flex; gap: 18px; padding: 18px 22px; border-left: 3px solid var(--green); background: var(--green-soft); border-radius: 0 8px 8px 0; }
 .regional-recommendation > span { flex-shrink: 0; font-size: 12px; font-weight: 600; color: var(--green-deep); padding-top: 3px; }
 .regional-recommendation p { margin: 0; font-size: 14px; line-height: 1.8; }
@@ -40,6 +46,8 @@
 .regional-sample-grid pre { margin-top: 0; }
 .regional-message { padding: 26px; text-align: center; color: var(--ink-soft); font-size: 14px; }
 @media (max-width: 640px) {
+  .regional-search { align-items: stretch; flex-direction: column; gap: 8px; }
+  .regional-search input { width: 100%; }
   .regional-heading { align-items: flex-start; flex-direction: column; gap: 14px; }
   .regional-year { align-self: flex-start; }
   .regional-recommendation { display: block; padding: 16px 18px; }
