@@ -21,7 +21,7 @@ const REMOVED_PROBLEM_SOURCES = new Set([
   "codeforces:280c",
   "codeforces:1540b"
 ]);
-const CATALOG_SCHEMA_VERSION = 27;
+const CATALOG_SCHEMA_VERSION = 28;
 
 const softwareTricksTopic = {
   id: "software-tricks",
@@ -96,8 +96,12 @@ const thinkingProblems = [
     rating: 2100,
     ratingSource: "Codeforces",
     techniques: ["前缀和", "贪心"],
-    solutions: [],
-    note: "一次交替加减，等价于任选若干个前缀和统一加一或减一。反过来，只要在选中与未选中的分界处交替加减即可。把空前缀的零也算入极差，每次最多缩小一。每次将所有正前缀和减一或所有负前缀和加一，恰好达到这个下界。"
+    solutions: [{
+      title: "中文题解 · 前缀和与贪心",
+      url: "https://github.com/Code92007/tijing/blob/main/solutions/cf1775e/cf1775e.md",
+      summary: "从交替加减推导前缀和的极差，附构造证明和 C++17 代码。"
+    }],
+    note: "Codeforces Round 843 (Div. 2) E（CF1775E）。把原数组看作前缀和的差分。要让任选的一组前缀和同时加一，只需在每个连续段的开头加一、结束后减一，延伸到末尾的段省去最后的减一。反向操作同理。每轮让正前缀和一起减一或负前缀和一起加一，最少次数就是包含空前缀的极差。"
   },
   {
     id: "thinking-cf2297-f",
@@ -167,6 +171,11 @@ const softwareTricksInitialNotes = {
   "software-ccpc2026-changchun-l": "第十二届中国大学生程序设计竞赛 · 长春站 · L。",
   "software-luogu-u752318": "洛谷 · U752318。",
   "software-cf958-e3": "Helvetic Coding Contest 2018 · online mirror（teams allowed, unrated）· E3。"
+};
+
+const collectionInitialNotes = {
+  ...softwareTricksInitialNotes,
+  "thinking-cf1775-e": "一次交替加减，等价于任选若干个前缀和统一加一或减一。反过来，只要在选中与未选中的分界处交替加减即可。把空前缀的零也算入极差，每次最多缩小一。每次将所有正前缀和减一或所有负前缀和加一，恰好达到这个下界。"
 };
 
 const defaultDpSubtopics = [
@@ -1094,7 +1103,7 @@ function migrateCatalog(data) {
       else migrated.problems.splice(after + 1, 0, candidate);
     } else {
       mergeProblemRecord(existing, candidate);
-      if (softwareTricksInitialNotes[candidate.id] && existing.note === softwareTricksInitialNotes[candidate.id]) {
+      if (collectionInitialNotes[candidate.id] && existing.note === collectionInitialNotes[candidate.id]) {
         existing.note = candidate.note;
       }
       if (candidate.rating !== undefined) {

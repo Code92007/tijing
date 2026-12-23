@@ -1,0 +1,53 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+import vm from "node:vm";
+
+const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
+
+function loadThinking() {
+  const context = vm.createContext({
+    document: { querySelector: () => ({ addEventListener() {} }), addEventListener() {} },
+    window: {}, location: { hash: "#thinking" },
+    localStorage: { getItem: () => null, setItem() {} }, structuredClone, URL
+  });
+  vm.runInContext(app.slice(0, app.indexOf("initializeCloud().catch(")), context);
+  return context;
+}
+
+test("finds CF1775E in the thinking collection and links to its solution", async () => {
+  const context = loadThinking();
+  for (const query of ["CF1775E", "Round 843", "The Human Equation"]) {
+    context.query = query;
+    const html = vm.runInContext("state.query = query; renderKnowledge(); els.knowledgeContent.innerHTML", context);
+    assert.match(html, /思维题题单/);
+    assert.equal(html.split('data-toggle-done="thinking-cf1775-e"').length - 1, 1);
+    assert.ok(html.includes('href="https://codeforces.com/contest/1775/problem/E"'));
+    assert.ok(html.includes('href="https://github.com/Code92007/tijing/blob/main/solutions/cf1775e/cf1775e.md"'));
+  }
+  const directory = new URL("../solutions/cf1775e/", import.meta.url);
+  const article = await readFile(new URL("cf1775e.md", directory), "utf8");
+  const cpp = await readFile(new URL("cf1775e.cpp", directory), "utf8");
+  assert.equal(article.split("```cpp\n")[1].split("```")[0], cpp);
+});
+
+test("upgrades the original CF1775E note once and preserves user edits and links", () => {
+  const context = loadThinking();
+  vm.runInContext(`
+    const id = "thinking-cf1775-e";
+    const original = seedData.problems.find(p => p.id === id);
+    const previous = { ...original, note: collectionInitialNotes[id], solutions: [] };
+    const upgrade = p => migrateCatalog(migrateCatalog({ ...seedData, problems: [p] }))
+      .problems.filter(item => item.problemId === "1775E");
+    const custom = { ...previous, note: "我的笔记", solutions: [{ url: "https://example.org/notes" }] };
+  `, context);
+  const upgraded = vm.runInContext("upgrade(previous)", context);
+  assert.equal(upgraded.length, 1);
+  assert.match(upgraded[0].note, /Round 843/);
+  assert.equal(upgraded[0].solutions.length, 1);
+  const [custom] = vm.runInContext("upgrade(custom)", context);
+  assert.equal(custom.id, "thinking-cf1775-e");
+  assert.equal(custom.note, "我的笔记");
+  assert.equal(custom.solutions.length, 2);
+  assert.equal(custom.solutions[0].url, "https://example.org/notes");
+});
