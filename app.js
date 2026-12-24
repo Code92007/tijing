@@ -21,7 +21,7 @@ const REMOVED_PROBLEM_SOURCES = new Set([
   "codeforces:280c",
   "codeforces:1540b"
 ]);
-const CATALOG_SCHEMA_VERSION = 33;
+const CATALOG_SCHEMA_VERSION = 34;
 
 const softwareTricksTopic = {
   id: "software-tricks",
@@ -222,7 +222,22 @@ function recommendedCodeforcesProblem(problemId, name, rating, recommendedBy) {
 
 const pinhaotiProblems = [
   { id: "pinhaoti-arc228-a", title: "ARC228 A — Row and Col swap", url: "https://atcoder.jp/contests/arc228/tasks/arc228_a", oj: "AtCoder", problemId: "ARC228 A", difficulty: "困难", recommendedBy: "XK" },
-  { id: "pinhaoti-arc217-b", title: "ARC217 B — Not High Element", url: "https://atcoder.jp/contests/arc217/tasks/arc217_b", oj: "AtCoder", problemId: "ARC217 B", difficulty: "困难", recommendedBy: "XK" },
+  {
+    id: "pinhaoti-arc217-b",
+    title: "ARC217 B — Not High Element",
+    url: "https://atcoder.jp/contests/arc217/tasks/arc217_b",
+    oj: "AtCoder",
+    problemId: "ARC217 B",
+    difficulty: "困难",
+    recommendedBy: "XK",
+    knowledge: [pinhaotiTopic.id, thinkingTopic.id],
+    techniques: ["前缀最大值", "势能法", "贡献计数"],
+    solutions: [{
+      title: "AtCoder 官方题解",
+      url: "https://atcoder.jp/contests/arc217/editorial/18416",
+      summary: "把前缀最大值的集合编码成二进制数。每次将最小的可移动元素移到最前面，这个数就恰好加一。"
+    }]
+  },
   { id: "pinhaoti-qoj6789", title: "QOJ6789 — Yet Another Game of Stones", url: "https://qoj.ac/contest/1301/problem/6789", oj: "QOJ", problemId: "6789", difficulty: "中等", recommendedBy: "自渡" },
   { id: "pinhaoti-cf2164-e", title: "CF2164 E — Journey", url: "https://codeforces.com/contest/2164/problem/E", oj: "Codeforces", problemId: "2164E", difficulty: "中等", rating: 2300, ratingSource: "Codeforces", recommendedBy: "松鼠", solutions: [{ title: "官方题解", url: "https://codeforces.com/blog/entry/148126" }] },
   { id: "pinhaoti-arc194-d", title: "ARC194 D — Reverse Brackets", url: "https://atcoder.jp/contests/arc194/tasks/arc194_d", oj: "AtCoder", problemId: "ARC194 D", difficulty: "困难", recommendedBy: "CuteCube" },
@@ -1852,8 +1867,8 @@ function renderAccessControls() {
 function matchesQuery(problem) {
   const q = state.query.trim().toLowerCase();
   if (!q) return true;
-  const cfId = problem.oj === "Codeforces" ? `CF${problem.problemId}` : "";
-  const text = [problem.title, problem.problemId, cfId, problem.oj, problem.note, problem.recommendedBy, ...(problem.techniques || []), ...problem.knowledge.map(getTopicName)].join(" ").toLowerCase();
+  const shortId = problem.oj === "Codeforces" ? `CF${problem.problemId}` : String(problem.problemId || "").replace(/\s+/g, "");
+  const text = [problem.title, problem.problemId, shortId, problem.oj, problem.note, problem.recommendedBy, ...(problem.techniques || []), ...problem.knowledge.map(getTopicName)].join(" ").toLowerCase();
   return text.includes(q);
 }
 

@@ -15,6 +15,39 @@ function loadThinking() {
   return context;
 }
 
+test("ARC217 B shares its existing recommendation and completion across both lists", () => {
+  const context = loadThinking();
+  const records = vm.runInContext(`
+    const old = structuredClone(seedData);
+    const arc = old.problems.find(p => p.id === "pinhaoti-arc217-b");
+    arc.knowledge = ["pinhaoti"];
+    arc.solutions = [];
+    arc.techniques = [];
+    arc.note = "我的笔记";
+    state.progress.completed[arc.id] = "legacy";
+    state.data = migrateCatalog(migrateCatalog(old));
+    state.data.problems.filter(p => p.url === arc.url);
+  `, context);
+  assert.equal(records.length, 1);
+  assert.deepEqual([...records[0].knowledge], ["pinhaoti", "thinking"]);
+  assert.equal(records[0].recommendedBy, "XK");
+  assert.equal(records[0].note, "我的笔记");
+  assert.equal(records[0].solutions.length, 1);
+  for (const topic of ["thinking", "pinhaoti"]) {
+    context.topic = topic;
+    const html = vm.runInContext(`
+      state.topicId = state.route = topic;
+      state.query = "ARC217B";
+      renderKnowledge();
+      els.knowledgeContent.innerHTML;
+    `, context);
+    assert.equal(html.split('data-toggle-done="pinhaoti-arc217-b"').length - 1, 1);
+    assert.ok(html.includes("is-completed"));
+    assert.ok(html.includes('href="https://atcoder.jp/contests/arc217/tasks/arc217_b"'));
+    assert.ok(html.includes('href="https://atcoder.jp/contests/arc217/editorial/18416"'));
+  }
+});
+
 test("adds CF757F once and links its first mandatory vertex solution and source", async () => {
   const context = loadThinking();
   const matches = vm.runInContext(`
