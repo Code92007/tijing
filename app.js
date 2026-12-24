@@ -21,7 +21,7 @@ const REMOVED_PROBLEM_SOURCES = new Set([
   "codeforces:280c",
   "codeforces:1540b"
 ]);
-const CATALOG_SCHEMA_VERSION = 30;
+const CATALOG_SCHEMA_VERSION = 31;
 
 const softwareTricksTopic = {
   id: "software-tricks",
@@ -180,7 +180,8 @@ const pinhaotiProblems = [
   { id: "pinhaoti-arc217-b", title: "ARC217 B — Not High Element", url: "https://atcoder.jp/contests/arc217/tasks/arc217_b", oj: "AtCoder", problemId: "ARC217 B", difficulty: "困难", recommendedBy: "XK" },
   { id: "pinhaoti-qoj6789", title: "QOJ6789 — Yet Another Game of Stones", url: "https://qoj.ac/contest/1301/problem/6789", oj: "QOJ", problemId: "6789", difficulty: "中等", recommendedBy: "自渡" },
   { id: "pinhaoti-cf2164-e", title: "CF2164 E — Journey", url: "https://codeforces.com/contest/2164/problem/E", oj: "Codeforces", problemId: "2164E", difficulty: "中等", rating: 2300, ratingSource: "Codeforces", recommendedBy: "松鼠", solutions: [{ title: "官方题解", url: "https://codeforces.com/blog/entry/148126" }] },
-  { id: "pinhaoti-arc194-d", title: "ARC194 D — Reverse Brackets", url: "https://atcoder.jp/contests/arc194/tasks/arc194_d", oj: "AtCoder", problemId: "ARC194 D", difficulty: "困难", recommendedBy: "CuteCube" }
+  { id: "pinhaoti-arc194-d", title: "ARC194 D — Reverse Brackets", url: "https://atcoder.jp/contests/arc194/tasks/arc194_d", oj: "AtCoder", problemId: "ARC194 D", difficulty: "困难", recommendedBy: "CuteCube" },
+  { id: "pinhaoti-luogu-p18144", title: "P18144 [NWRRC 2026] Museum", url: "https://www.luogu.com.cn/problem/P18144", oj: "洛谷", problemId: "P18144", difficulty: "困难", rating: 7, ratingSource: "洛谷", ratingLabel: "NOI/NOI+/CTSC", recommendedBy: "插座" }
 ].map((problem) => ({ kind: "training", knowledge: [pinhaotiTopic.id], techniques: [], solutions: [], note: "", ...problem }));
 
 const softwareTricksProblems = [
