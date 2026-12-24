@@ -15,6 +15,31 @@ function loadThinking() {
   return context;
 }
 
+test("adds CF757F once and links its first mandatory vertex solution and source", async () => {
+  const context = loadThinking();
+  const matches = vm.runInContext(`
+    const old = structuredClone(seedData);
+    old.problems = old.problems.filter(p => p.problemId !== "757F");
+    state.data = migrateCatalog(migrateCatalog(old));
+    state.data.problems.filter(p => p.problemId === "757F");
+  `, context);
+  assert.equal(matches.length, 1);
+  assert.equal(matches[0].rating, 2800);
+  assert.equal(matches[0].solutions.length, 1);
+  for (const query of ["CF757F", "Team Rocket Rises Again", "必经点", "Dijkstra"]) {
+    context.query = query;
+    const html = vm.runInContext("state.query = query; renderKnowledge(); els.knowledgeContent.innerHTML", context);
+    assert.equal(html.split('data-toggle-done="thinking-cf757-f"').length - 1, 1);
+    assert.ok(html.includes('href="https://codeforces.com/contest/757/problem/F"'));
+    assert.ok(html.includes('href="https://github.com/Code92007/tijing/blob/main/solutions/cf757f/cf757f.md"'));
+  }
+  const directory = new URL("../solutions/cf757f/", import.meta.url);
+  const article = await readFile(new URL("cf757f.md", directory), "utf8");
+  const cpp = await readFile(new URL("cf757f.cpp", directory), "utf8");
+  assert.ok(article.includes("(./cf757f.cpp)"));
+  assert.equal(article.split("```cpp\n")[1].split("```")[0], cpp);
+});
+
 test("adds CF2223C once to older thinking collections and finds it by number or technique", () => {
   const context = loadThinking();
   const matches = vm.runInContext(`

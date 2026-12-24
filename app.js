@@ -21,7 +21,7 @@ const REMOVED_PROBLEM_SOURCES = new Set([
   "codeforces:280c",
   "codeforces:1540b"
 ]);
-const CATALOG_SCHEMA_VERSION = 31;
+const CATALOG_SCHEMA_VERSION = 32;
 
 const softwareTricksTopic = {
   id: "software-tricks",
@@ -69,6 +69,25 @@ const thinkingTopic = {
 };
 
 const thinkingProblems = [
+  {
+    id: "thinking-cf757-f",
+    title: "CF757 F — Team Rocket Rises Again",
+    url: "https://codeforces.com/contest/757/problem/F",
+    oj: "Codeforces",
+    problemId: "757F",
+    kind: "training",
+    difficulty: "困难",
+    knowledge: [thinkingTopic.id],
+    rating: 2800,
+    ratingSource: "Codeforces",
+    techniques: ["Dijkstra", "最短路 DAG", "必经点", "染色"],
+    solutions: [{
+      title: "中文题解 · 按第一个必经点染色",
+      url: "https://github.com/Code92007/tijing/blob/main/solutions/cf757f/cf757f.md",
+      summary: "用两组最短路汇合的例子解释何时继承颜色，证明最大同色组的大小就是答案，附 C++17 代码。"
+    }],
+    note: "Codeforces Round 391 F（CF757F）。在最短路 DAG 上把起点染成 0。其余可达点若所有前驱都带有同一种非零颜色，就继承该颜色，否则用自己的编号染色。颜色恰好是离开起点后的第一个必经点。删任意点只能影响同色城市，删掉颜色对应的城市就能影响整组。只求最大值时，统计最大同色组即可，无需建出整棵支配树。"
+  },
   {
     id: "thinking-cf2223-c",
     title: "CF2223 C — Zhily and Signpost",
