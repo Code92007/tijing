@@ -21,7 +21,7 @@ const REMOVED_PROBLEM_SOURCES = new Set([
   "codeforces:280c",
   "codeforces:1540b"
 ]);
-const CATALOG_SCHEMA_VERSION = 29;
+const CATALOG_SCHEMA_VERSION = 30;
 
 const softwareTricksTopic = {
   id: "software-tricks",
@@ -69,6 +69,24 @@ const thinkingTopic = {
 };
 
 const thinkingProblems = [
+  {
+    id: "thinking-cf2223-c",
+    title: "CF2223 C — Zhily and Signpost",
+    url: "https://codeforces.com/problemset/problem/2223/C",
+    oj: "Codeforces",
+    problemId: "2223C",
+    kind: "training",
+    difficulty: "中等",
+    knowledge: [thinkingTopic.id],
+    rating: 2300,
+    ratingSource: "Codeforces",
+    techniques: ["数论", "同余", "最小公倍数", "树上离线询问"],
+    solutions: [
+      { title: "Codeforces 官方题解", url: "https://codeforces.com/blog/entry/153567" },
+      { title: "kzssCCC · 按同余条件分组", url: "https://www.cnblogs.com/kzssCCC/p/20959660" }
+    ],
+    note: "Codeforces Round 1097 (Div. 1) C（CF2223C）。哪些出发时刻能走到同一节点？沿途每个路口的选择和到达该处的用时都已确定。若路口有 k 个孩子，就能确定出发时刻除以 k 的余数。记此前所有 k 的最小公倍数为 L。若当前孩子数 d 整除 L，整组询问走向同一个孩子。否则按去向分组，L 更新为 lcm(L, d)，至少翻倍。L 超过 10¹⁸ 后，组内出发时刻必然相同。"
+  },
   {
     id: "thinking-cf1732-c2",
     title: "CF1732 C2 — Sheikh (Hard Version)",

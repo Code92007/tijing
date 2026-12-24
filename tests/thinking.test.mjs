@@ -15,6 +15,26 @@ function loadThinking() {
   return context;
 }
 
+test("adds CF2223C once to older thinking collections and finds it by number or technique", () => {
+  const context = loadThinking();
+  const matches = vm.runInContext(`
+    const old = structuredClone(seedData);
+    old.problems = old.problems.filter(p => p.problemId !== "2223C");
+    state.data = migrateCatalog(migrateCatalog(old));
+    state.data.problems.filter(p => p.problemId === "2223C");
+  `, context);
+  assert.equal(matches.length, 1);
+  assert.equal(matches[0].rating, 2300);
+  assert.equal(matches[0].solutions.length, 2);
+  for (const query of ["CF2223C", "Zhily and Signpost", "最小公倍数"]) {
+    context.query = query;
+    const html = vm.runInContext("state.query = query; renderKnowledge(); els.knowledgeContent.innerHTML", context);
+    assert.ok(html.includes('data-toggle-done="thinking-cf2223-c"'));
+    assert.ok(html.includes('href="https://codeforces.com/problemset/problem/2223/C"'));
+    assert.ok(html.includes('href="https://codeforces.com/blog/entry/153567"'));
+  }
+});
+
 test("finds CF1775E in the thinking collection and links to its solution", async () => {
   const context = loadThinking();
   for (const query of ["CF1775E", "Round 843", "The Human Equation"]) {
