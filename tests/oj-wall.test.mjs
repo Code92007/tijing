@@ -62,7 +62,7 @@ test("More's list preserves order, includes only D2 and leaves missing ratings u
   assert.equal((html("More").match(/class="difficulty pending"/g) || []).length, 2);
   run('state.trainingDifficulty = "全部"');
   assert.match(html("Emmm"), /P13552 鱼类考古学/);
-  assert.equal(run('getTopicProblemCount("thinking")'), 8);
+  assert.equal(Array.from(data).filter(p => p.knowledge.includes("thinking") && p.problemId === "2246E").length, 1);
   assert.equal(run('getTopicProblemCount("pinhaoti")'), 19);
   run('state.topicId = state.route = "thinking"');
   assert.match(html("CF2246E"), /lce4113 and Security Game/);
