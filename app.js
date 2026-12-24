@@ -21,7 +21,7 @@ const REMOVED_PROBLEM_SOURCES = new Set([
   "codeforces:280c",
   "codeforces:1540b"
 ]);
-const CATALOG_SCHEMA_VERSION = 31;
+const CATALOG_SCHEMA_VERSION = 32;
 
 const softwareTricksTopic = {
   id: "software-tricks",
@@ -69,6 +69,21 @@ const thinkingTopic = {
 };
 
 const thinkingProblems = [
+  {
+    id: "thinking-cf2246-e",
+    title: "CF2246 E — lce4113 and Security Game",
+    url: "https://codeforces.com/contest/2246/problem/E",
+    oj: "Codeforces",
+    problemId: "2246E",
+    kind: "training",
+    difficulty: "困难",
+    knowledge: [thinkingTopic.id],
+    rating: 2600,
+    ratingSource: "Codeforces",
+    techniques: ["交互", "位运算", "概率"],
+    solutions: [{ title: "Codeforces 官方题解", url: "https://codeforces.com/blog/entry/155143" }],
+    note: "Codeforces Round 1108 (Div. 2) E（CF2246E）。交互思维题。第一轮的回答可能来自按位与，也可能来自按位或。关键是区分哪些信息在第一次询问后就已固定，哪些选择还可以随机化。"
+  },
   {
     id: "thinking-cf2223-c",
     title: "CF2223 C — Zhily and Signpost",
@@ -175,13 +190,39 @@ function topicRoute(id) {
   return isCollectionTopic(id) ? id : "knowledge";
 }
 
+function recommendedCodeforcesProblem(problemId, name, rating, recommendedBy) {
+  const [, contest, index] = problemId.match(/^(\d+)([A-Z]\d*)$/);
+  return {
+    id: `pinhaoti-cf${contest}-${index.toLowerCase()}`,
+    title: `CF${contest} ${index} — ${name}`,
+    url: `https://codeforces.com/contest/${contest}/problem/${index}`,
+    oj: "Codeforces", problemId, recommendedBy,
+    ...(rating ? { rating, ratingSource: "Codeforces", difficulty: difficultyFromRating(rating, "Codeforces") } : { difficulty: "待定" })
+  };
+}
+
 const pinhaotiProblems = [
   { id: "pinhaoti-arc228-a", title: "ARC228 A — Row and Col swap", url: "https://atcoder.jp/contests/arc228/tasks/arc228_a", oj: "AtCoder", problemId: "ARC228 A", difficulty: "困难", recommendedBy: "XK" },
   { id: "pinhaoti-arc217-b", title: "ARC217 B — Not High Element", url: "https://atcoder.jp/contests/arc217/tasks/arc217_b", oj: "AtCoder", problemId: "ARC217 B", difficulty: "困难", recommendedBy: "XK" },
   { id: "pinhaoti-qoj6789", title: "QOJ6789 — Yet Another Game of Stones", url: "https://qoj.ac/contest/1301/problem/6789", oj: "QOJ", problemId: "6789", difficulty: "中等", recommendedBy: "自渡" },
   { id: "pinhaoti-cf2164-e", title: "CF2164 E — Journey", url: "https://codeforces.com/contest/2164/problem/E", oj: "Codeforces", problemId: "2164E", difficulty: "中等", rating: 2300, ratingSource: "Codeforces", recommendedBy: "松鼠", solutions: [{ title: "官方题解", url: "https://codeforces.com/blog/entry/148126" }] },
   { id: "pinhaoti-arc194-d", title: "ARC194 D — Reverse Brackets", url: "https://atcoder.jp/contests/arc194/tasks/arc194_d", oj: "AtCoder", problemId: "ARC194 D", difficulty: "困难", recommendedBy: "CuteCube" },
-  { id: "pinhaoti-luogu-p18144", title: "P18144 [NWRRC 2026] Museum", url: "https://www.luogu.com.cn/problem/P18144", oj: "洛谷", problemId: "P18144", difficulty: "困难", rating: 7, ratingSource: "洛谷", ratingLabel: "NOI/NOI+/CTSC", recommendedBy: "插座" }
+  { id: "pinhaoti-luogu-p18144", title: "P18144 [NWRRC 2026] Museum", url: "https://www.luogu.com.cn/problem/P18144", oj: "洛谷", problemId: "P18144", difficulty: "困难", rating: 7, ratingSource: "洛谷", ratingLabel: "NOI/NOI+/CTSC", recommendedBy: "插座" },
+  ...[
+    ["2230E", "Minimum Influence", 2200],
+    ["2268C", "KiaKio and Energy Intervals", 2300],
+    ["2234F", "Vessels, Heights and Two Versions (Hard Version)", 2000],
+    ["2224D", "Zhily and Barknights", 1600],
+    ["2237E", "Permutation Commutation", 2100],
+    ["2238E", "Cake Trial", 2100],
+    ["2245E", "Tom and Jerry", 2300],
+    ["2255D", "How Long Until Nothing Remains?", 2300],
+    ["2302C", "Respected Bosses"],
+    ["2302D2", "Second Derivative (Arbitrary Array)"],
+    ["2225E", "Covering Points with Circles", 2200],
+    ["2241F", "A Bit Odd", 1700]
+  ].map(([id, name, rating]) => recommendedCodeforcesProblem(id, name, rating, "More")),
+  { id: "pinhaoti-luogu-p13552", title: "P13552 鱼类考古学", url: "https://www.luogu.com.cn/problem/P13552", oj: "洛谷", problemId: "P13552", difficulty: "困难", rating: 7, ratingSource: "洛谷", ratingLabel: "NOI/NOI+/CTSC", recommendedBy: "Emmm" }
 ].map((problem) => ({ kind: "training", knowledge: [pinhaotiTopic.id], techniques: [], solutions: [], note: "", ...problem }));
 
 const softwareTricksProblems = [
@@ -975,7 +1016,7 @@ function saveProgress() {
 }
 
 function isProblemDone(problem) {
-  return Object.hasOwn(state.progress.completed, problem.id);
+  return Object.hasOwn(state.progress.completed, problem.id) || Boolean(window.TijingWall?.has(problem));
 }
 
 function wasCompletedThisWeek(problem, now = new Date()) {
@@ -1650,6 +1691,7 @@ function ojMark(oj) {
 }
 
 function difficultyClass(value) {
+  if (value === "待定") return "pending";
   return value === "简单" ? "easy" : value === "困难" ? "hard" : "medium";
 }
 
@@ -1684,6 +1726,7 @@ function render() {
   if (state.route === "contests") renderContests();
   else renderKnowledge();
   renderIcons();
+  window.TijingWall?.catalogChanged?.();
 }
 
 function renderSidebar() {
@@ -1790,7 +1833,8 @@ function renderAccessControls() {
 function matchesQuery(problem) {
   const q = state.query.trim().toLowerCase();
   if (!q) return true;
-  const text = [problem.title, problem.problemId, problem.oj, problem.note, problem.recommendedBy, ...(problem.techniques || []), ...problem.knowledge.map(getTopicName)].join(" ").toLowerCase();
+  const cfId = problem.oj === "Codeforces" ? `CF${problem.problemId}` : "";
+  const text = [problem.title, problem.problemId, cfId, problem.oj, problem.note, problem.recommendedBy, ...(problem.techniques || []), ...problem.knowledge.map(getTopicName)].join(" ").toLowerCase();
   return text.includes(q);
 }
 
@@ -1906,8 +1950,17 @@ function renderSubtopicOverview(topic) {
     </section>`;
 }
 
+function renderProblemStatus(problem, accepted, done) {
+  if (accepted) {
+    return '<span class="status-check is-done" title="OJ Wall 已通过"><i data-lucide="check"></i></span>';
+  }
+  return `<button class="status-check ${done ? "is-done" : ""}" data-toggle-done="${escapeHtml(problem.id)}" aria-label="${done ? "标记为未完成" : "标记为已完成"}" title="${done ? "已完成" : "未完成"}"><i data-lucide="check"></i></button>`;
+}
+
 function renderProblemTable(problems, { scope, showProgress }) {
   const filterKey = scope === "classic" ? "classicDifficulty" : "trainingDifficulty";
+  const filters = ["全部", "简单", "中等", "困难"];
+  if (state[filterKey] === "待定" || problems.some(p => p.difficulty === "待定")) filters.push("待定");
   const filtered = problems.filter((problem) => state[filterKey] === "全部" || problem.difficulty === state[filterKey]);
   const showActions = canAdminEdit();
   const showKnowledge = !isCollectionTopic(state.route) || filtered.some((problem) => problem.knowledge.some((id) => !isCollectionTopic(id)));
@@ -1921,7 +1974,7 @@ function renderProblemTable(problems, { scope, showProgress }) {
     <div class="training-panel problem-panel">
       <div class="training-toolbar">
         <div class="filter-group">
-          ${["全部", "简单", "中等", "困难"].map((item) => `<button class="filter-button ${state[filterKey] === item ? "is-active" : ""}" data-difficulty="${item}" data-difficulty-scope="${scope}">${item}</button>`).join("")}
+          ${filters.map((item) => `<button class="filter-button ${state[filterKey] === item ? "is-active" : ""}" data-difficulty="${item}" data-difficulty-scope="${scope}">${item}</button>`).join("")}
         </div>
         <span class="training-count">${filtered.length} problems</span>
       </div>
@@ -1929,16 +1982,20 @@ function renderProblemTable(problems, { scope, showProgress }) {
         <table class="problem-table ${showProgress ? "is-training" : "is-classic"}">
           <thead><tr>${showProgress ? "<th>状态</th>" : ""}<th>题目</th><th>难度</th>${showKnowledge ? `<th class="knowledge-column">知识点</th>` : ""}${showRecommendedBy ? `<th class="recommended-by-column">来自谁</th>` : ""}<th>备注</th>${showActions ? "<th class=\"actions-column\"><span class=\"sr-only\">操作</span></th>" : ""}</tr></thead>
           <tbody>
-            ${filtered.map((problem) => `
-              <tr class="problem-row">
-                ${showProgress ? `<td class="status-cell"><button class="status-check ${isProblemDone(problem) ? "is-done" : ""}" data-toggle-done="${problem.id}" aria-label="${isProblemDone(problem) ? "标记为未完成" : "标记为已完成"}" title="${isProblemDone(problem) ? "已完成" : "未完成"}"><i data-lucide="check"></i></button></td>` : ""}
-                <td class="problem-cell"><div class="table-title">${ojMark(problem.oj)}<div><a href="${escapeHtml(problemDisplayUrl(problem))}" target="_blank" rel="noreferrer">${escapeHtml(problem.title)}</a><div class="problem-id">${escapeHtml(problem.problemId || problem.oj)}</div></div></div></td>
+            ${filtered.map((problem) => {
+              const accepted = window.TijingWall?.has(problem);
+              const done = Object.hasOwn(state.progress.completed, problem.id);
+              return `
+              <tr class="problem-row${accepted ? " is-wall-ac" : done ? " is-completed" : ""}">
+                ${showProgress ? `<td class="status-cell">${renderProblemStatus(problem, accepted, done)}</td>` : ""}
+                <td class="problem-cell"><div class="table-title">${ojMark(problem.oj)}<div><a href="${escapeHtml(problemDisplayUrl(problem))}" target="_blank" rel="noreferrer">${escapeHtml(problem.title)}</a><div class="problem-id">${escapeHtml(problem.problemId || problem.oj)}${accepted ? '<span class="wall-badge">OJ Wall 已通过</span>' : ""}</div></div></div></td>
                 <td class="difficulty-column"><div class="difficulty-cell"><span class="difficulty ${difficultyClass(problem.difficulty)}">${escapeHtml(problem.difficulty)}</span>${renderRatingDisclosure(problem)}</div></td>
                 ${showKnowledge ? `<td class="knowledge-column" data-label="知识点"><div class="table-tags">${renderTags(problem.knowledge)}</div></td>` : ""}
                 ${showRecommendedBy ? `<td class="recommended-by-column" data-label="来自谁">${escapeHtml(problem.recommendedBy || "—")}</td>` : ""}
                 <td class="table-note" data-label="备注"><div class="table-note-copy">${escapeHtml(problem.note || "")}</div>${problem.techniques?.length ? `<div class="table-techniques">${renderTechniqueTags(problem.techniques)}</div>` : ""}${renderSolutionLinks(problem)}</td>
                 ${showActions ? `<td class="table-actions">${renderEntryActions("problem", problem.id, problem.title)}</td>` : ""}
-              </tr>`).join("")}
+              </tr>`;
+            }).join("")}
             ${!filtered.length ? `<tr><td colspan="${columnCount}">${emptyState}</td></tr>` : ""}
           </tbody>
         </table>` : `<div class="table-empty" style="--table-columns:${columnCount}">${emptyState}</div>`}
@@ -2271,7 +2328,7 @@ function getFormFields(type) {
         <label class="field"><span>题号</span><input name="problemId" value="${escapeHtml(problem?.problemId || "")}" placeholder="P4779" /></label>
       </div>
       <div class="form-row">
-        <label class="field"><span>难度</span><select name="difficulty">${["简单", "中等", "困难"].map((item) => `<option ${item === difficulty ? "selected" : ""}>${item}</option>`).join("")}</select></label>
+        <label class="field"><span>难度</span><select name="difficulty">${["简单", "中等", "困难", "待定"].map((item) => `<option ${item === difficulty ? "selected" : ""}>${item}</option>`).join("")}</select></label>
         <fieldset class="field"><legend>所在区域</legend><div class="radio-row"><label class="radio-option"><input type="radio" name="kind" value="classic" ${kind === "classic" ? "checked" : ""} />经典例题</label><label class="radio-option"><input type="radio" name="kind" value="training" ${kind === "training" ? "checked" : ""} />实战训练</label></div></fieldset>
       </div>
       <div class="form-row">
@@ -2837,7 +2894,7 @@ document.addEventListener("click", async (event) => {
   const doneButton = event.target.closest("[data-toggle-done]");
   if (doneButton) {
     const problem = state.data.problems.find((item) => item.id === doneButton.dataset.toggleDone);
-    if (problem) {
+    if (problem && !window.TijingWall?.has(problem)) {
       const wasDone = isProblemDone(problem);
       if (wasDone) delete state.progress.completed[problem.id];
       else state.progress.completed[problem.id] = new Date().toISOString();
@@ -2927,8 +2984,13 @@ window.addEventListener("hashchange", () => {
   }
 });
 window.TijingRegionals?.init(() => {
+  window.TijingWall?.catalogChanged?.();
   renderSidebar();
   if (state.route === "contests") renderContests();
   renderIcons();
 });
 render();
+window.TijingWall?.init(
+  () => [...state.data.problems, ...(window.TijingRegionals?.problems?.() || [])],
+  render
+);

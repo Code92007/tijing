@@ -516,6 +516,48 @@ svg {
   color: var(--green-deep);
 }
 
+#wallButton:not(.is-synced) {
+  color: var(--green);
+}
+
+#wallDialog {
+  width: min(440px, calc(100% - 28px));
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow-lg);
+  color: var(--ink);
+}
+
+#wallDialog::backdrop {
+  background: rgb(18 23 20 / 45%);
+  backdrop-filter: blur(3px);
+}
+
+#wallDialog p,
+.wall-status {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--ink-soft);
+}
+
+#wallDialog p a {
+  color: var(--green);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+#wallMain { text-decoration: none; }
+#wallDialog [hidden], .wall-status:empty { display: none; }
+
+.wall-status {
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--surface-muted);
+  overflow-wrap: anywhere;
+}
+
 .sync-status-button.is-saving,
 .sync-status-button.is-loading {
   border-color: #d7c89e;
@@ -1293,6 +1335,7 @@ p {
 .difficulty.easy { color: var(--green); }
 .difficulty.medium { color: var(--gold); }
 .difficulty.hard { color: var(--coral); }
+.difficulty.pending { color: var(--ink-soft); }
 
 .difficulty-cell {
   display: flex;
@@ -1546,6 +1589,26 @@ p {
 .problem-table tbody tr:hover {
   background: #fbfbf9;
 }
+
+.problem-table tbody tr:is(.is-wall-ac, .is-completed),
+.regional-problem.is-wall-ac .regional-problem-header {
+  background: #e6f5e9;
+  box-shadow: inset 3px 0 #409460;
+}
+
+.problem-table tbody tr:is(.is-wall-ac, .is-completed):hover {
+  background: #dbefdf;
+}
+
+.wall-badge {
+  display: inline-block;
+  margin-left: 8px;
+  font: 600 11px/1.5 "Noto Sans SC", system-ui, sans-serif;
+  color: var(--green-deep);
+  white-space: nowrap;
+}
+
+.is-wall-ac .status-check { cursor: default; }
 
 .status-check {
   display: inline-grid;
@@ -2255,6 +2318,8 @@ fieldset.field {
     padding: 0;
     justify-content: center;
   }
+
+  .topbar-actions { gap: 7px; }
 
   .example-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

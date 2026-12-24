@@ -27,10 +27,11 @@
     const link = (url, label) => `<a class="external-link" href="${safeUrl(url)}" target="_blank" rel="noopener noreferrer">${escape(label)} ↗</a>`;
     const samples = statement.samples.map((sample, index) => `<section class="regional-sample"><h4>样例 ${index + 1}</h4><div class="regional-sample-grid"><div><h5>输入</h5><pre>${escape(sample.input)}</pre></div><div><h5>输出</h5><pre>${escape(sample.output)}</pre></div></div></section>`).join("");
     const source = problem.statementSource;
-    return `<article class="regional-problem" id="regional-${escape(problem.id)}">
+    const accepted = root.TijingWall?.has(problem);
+    return `<article class="regional-problem${accepted ? " is-wall-ac" : ""}" id="regional-${escape(problem.id)}">
       <header class="regional-problem-header">
         <div class="regional-problem-index" aria-hidden="true">${escape(problem.index)}</div>
-        <div class="regional-problem-title"><p>${escape(problem.contest)}</p><h3>${escape(problem.index)} · ${escape(problem.title)}</h3></div>
+        <div class="regional-problem-title"><p>${escape(problem.contest)}${accepted ? '<span class="wall-badge">OJ Wall 已通过</span>' : ""}</p><h3>${escape(problem.index)} · ${escape(problem.title)}</h3></div>
         ${link(problem.url, "原题 / 提交")}
       </header>
       <details class="regional-panel" data-regional-panel="${escape(problem.id)}:statement" ${isOpen(`${problem.id}:statement`) ? "open" : ""}>
@@ -113,6 +114,7 @@
 
   api.init = (callback) => { onChange = callback; return load(); };
   api.count = () => entries.reduce((sum, entry) => sum + entry.count, 0);
+  api.problems = () => [...cache.values()].flatMap(data => data.problems);
   function renderResults() {
     const data = cache.get(selectedYear);
     const problems = data?.problems.filter((problem) => matchesProblem(problem, globalQuery) && matchesProblem(problem, siteQuery)) || [];

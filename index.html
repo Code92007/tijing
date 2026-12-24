@@ -11,7 +11,7 @@
       href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css?v=16" />
+    <link rel="stylesheet" href="styles.css?v=17" />
     <link rel="stylesheet" href="regional-problem-sets.css?v=2" />
   </head>
   <body>
@@ -89,6 +89,9 @@
           </div>
 
           <div class="topbar-actions">
+            <button type="button" class="sync-status-button" id="wallButton" aria-haspopup="dialog" aria-label="关联 OJ Wall" title="关联 OJ Wall">
+              <i data-lucide="link-2"></i><span>关联 OJ Wall</span>
+            </button>
             <button class="sync-status-button is-unconfigured" id="syncStatusButton" title="管理员登录尚未配置">
               <i data-lucide="log-in"></i>
               <span id="syncStatusText">管理员登录</span>
@@ -117,6 +120,23 @@
         </section>
       </main>
     </div>
+
+    <dialog id="wallDialog" aria-labelledby="wallTitle">
+      <header class="modal-header">
+        <h2 id="wallTitle">关联 OJ Wall</h2>
+        <button type="button" class="icon-button" id="wallClose" aria-label="关闭"><i data-lucide="x"></i></button>
+      </header>
+      <div class="modal-body">
+        <p>在同一浏览器登录 <a href="https://oj-train-wall.wannafly.cn/" target="_blank" rel="noopener noreferrer">OJ Submission Wall ↗</a>，再回到这里同步。</p>
+        <p>题径会把题单中的题号发给 OJ Wall 核对。个人账号已通过的题会标绿，团队记录不计入。只在本浏览器记住关联，手动勾选的进度独立保留。</p>
+        <div class="wall-status" role="status" id="wallStatus"></div>
+      </div>
+      <footer class="modal-footer">
+        <button type="button" class="ghost-button" id="wallUnlink" hidden>解除关联</button>
+        <button type="button" class="primary-button" id="wallSync">关联并同步</button>
+        <a class="primary-button" id="wallMain" href="https://tijing.wannafly.cn/" hidden>前往题径主站</a>
+      </footer>
+    </dialog>
 
     <div class="modal-layer" id="modalLayer" hidden>
       <div class="modal-backdrop" data-close-modal></div>
@@ -149,7 +169,8 @@
     <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
     <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
     <script src="problem-set-export.js?v=3"></script>
-    <script src="regional-problem-sets.js?v=2"></script>
-    <script src="app.js?v=37"></script>
+    <script src="regional-problem-sets.js?v=3"></script>
+    <script src="oj-wall.js?v=1"></script>
+    <script src="app.js?v=38"></script>
   </body>
 </html>
