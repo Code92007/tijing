@@ -21,7 +21,7 @@ const REMOVED_PROBLEM_SOURCES = new Set([
   "codeforces:280c",
   "codeforces:1540b"
 ]);
-const CATALOG_SCHEMA_VERSION = 35;
+const CATALOG_SCHEMA_VERSION = 36;
 
 const softwareTricksTopic = {
   id: "software-tricks",
@@ -256,7 +256,22 @@ const pinhaotiProblems = [
     ["2225E", "Covering Points with Circles", 2200],
     ["2241F", "A Bit Odd", 1700]
   ].map(([id, name, rating]) => recommendedCodeforcesProblem(id, name, rating, "More")),
-  { id: "pinhaoti-luogu-p13552", title: "P13552 鱼类考古学", url: "https://www.luogu.com.cn/problem/P13552", oj: "洛谷", problemId: "P13552", difficulty: "困难", rating: 7, ratingSource: "洛谷", ratingLabel: "NOI/NOI+/CTSC", recommendedBy: "Emmm" }
+  { id: "pinhaoti-luogu-p13552", title: "P13552 鱼类考古学", url: "https://www.luogu.com.cn/problem/P13552", oj: "洛谷", problemId: "P13552", difficulty: "困难", rating: 7, ratingSource: "洛谷", ratingLabel: "NOI/NOI+/CTSC", recommendedBy: "Emmm" },
+  ...[
+    [50, "2208C", "Stamina and Tasks", 1300],
+    [49, "2253E", "Diameter Intersections", 2200],
+    [48, "2225F", "String Cutting", 2600],
+    [47, "2292H", "Missed Call", null, "榜单标注难度分为 2500。"],
+    [46, "2285F", "Mooclear Reactor 3", 2600],
+    [45, "2259F", "Binary Bubble Sort Inversions", 1800],
+    [44, "2229F", "Load Unbalancing", 2400],
+    [43, "2260G", "Sortable Permutations", 2900],
+    [42, "2283F", "Minimize the Graph", 2300],
+    [41, "2215E", "Star Map", 2700, "同题编号 CF2216F。"]
+  ].map(([rank, id, name, rating, extra = ""]) => ({
+    ...recommendedCodeforcesProblem(id, name, rating, "小茵"),
+    note: `Codeforces 2026 年度最夯榜第 ${rank} 名。${extra}`
+  }))
 ].map((problem) => ({ kind: "training", knowledge: [pinhaotiTopic.id], techniques: [], solutions: [], note: "", ...problem }));
 
 const softwareTricksProblems = [

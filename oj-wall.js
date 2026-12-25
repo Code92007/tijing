@@ -8,7 +8,7 @@
   // Shared Div. 1 / Div. 2 statements. Never infer aliases from titles or drop a version suffix.
   const shared = [
     ["2224D", "2223B"], ["2268C", "2269E"], ["2255D", "2256F"],
-    ["2302C", "2303E"], ["2302D2", "2303F2"]
+    ["2302C", "2303E"], ["2302D2", "2303F2"], ["2215E", "2216F"]
   ];
   const cfKeys = (id) => {
     const code = id.replace(/^CF/i, "").toUpperCase();

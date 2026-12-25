@@ -63,9 +63,33 @@ test("More's list preserves order, includes only D2 and leaves missing ratings u
   run('state.trainingDifficulty = "全部"');
   assert.match(html("Emmm"), /P13552 鱼类考古学/);
   assert.equal(Array.from(data).filter(p => p.knowledge.includes("thinking") && p.problemId === "2246E").length, 1);
-  assert.equal(run('getTopicProblemCount("pinhaoti")'), 19);
+  assert.equal(run('getTopicProblemCount("pinhaoti")'), 29);
   run('state.topicId = state.route = "thinking"');
   assert.match(html("CF2246E"), /lce4113 and Security Game/);
+});
+
+test("adds 小茵's 最夯榜 50–41 once in slide order and recognizes both Star Map IDs", async () => {
+  const { run, html, context, controls, response } = setup();
+  const ids = ["2208C", "2253E", "2225F", "2292H", "2285F", "2259F", "2229F", "2260G", "2283F", "2215E"];
+  const added = run(`
+    const before = structuredClone(seedData);
+    before.problems = before.problems.filter(p => p.recommendedBy !== "小茵");
+    state.data = migrateCatalog(migrateCatalog(before));
+    state.data.problems.filter(p => p.recommendedBy === "小茵");
+  `);
+  assert.deepEqual(Array.from(added, p => p.problemId), ids);
+  for (const [i, p] of added.entries()) {
+    assert.deepEqual([...p.knowledge], ["pinhaoti"]);
+    assert.ok(p.note.includes(`最夯榜第 ${50 - i} 名`));
+  }
+  assert.equal(added[3].rating, undefined);
+  assert.match(added[3].note, /2500/);
+  assert.equal((html("小茵").match(/data-label="来自谁">小茵</g) || []).length, 10);
+  assert.match(html("CF2216F"), /2215\/problem\/E/);
+  assert.doesNotMatch(html("小茵"), /最拉榜|Oriented Journey/);
+  context.reply = response(["codeforces:2216F"]);
+  await controls.wallSync.onclick();
+  assert.match(html("Star Map"), /is-wall-ac/);
 });
 
 test("links only on request, matches exact versions and verified aliases, and keeps manual progress separate", async () => {
