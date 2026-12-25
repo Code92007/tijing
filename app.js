@@ -21,7 +21,7 @@ const REMOVED_PROBLEM_SOURCES = new Set([
   "codeforces:280c",
   "codeforces:1540b"
 ]);
-const CATALOG_SCHEMA_VERSION = 34;
+const CATALOG_SCHEMA_VERSION = 35;
 
 const softwareTricksTopic = {
   id: "software-tricks",
@@ -260,6 +260,22 @@ const pinhaotiProblems = [
 ].map((problem) => ({ kind: "training", knowledge: [pinhaotiTopic.id], techniques: [], solutions: [], note: "", ...problem }));
 
 const softwareTricksProblems = [
+  {
+    id: "software-cf1720-e",
+    title: "CF1720 E — Misha and Paintings",
+    url: "https://codeforces.com/contest/1720/problem/E",
+    oj: "Codeforces",
+    problemId: "1720E",
+    rating: 2700,
+    ratingSource: "Codeforces",
+    techniques: ["构造", "包围盒", "二维差分"],
+    note: "Codeforces Round 815 (Div. 2) E（CF1720E）。一个正方形扩大一圈，可能一下盖掉太多颜色。固定原正方形，让第二个正方形从新一圈的右下角向左上扩展，并集每次只多盖一两格。外面的颜色数不可能同时跳过 k 和 k−1。选中这样的方案，给两个正方形涂同一种旧色或新色，就能恰好留下 k 种颜色。",
+    solutions: [{
+      title: "中文题解 · 两个正方形的构造",
+      url: "https://github.com/Code92007/tijing/blob/main/solutions/cf1720e/cf1720e.md",
+      summary: "图解如何让覆盖面积从 4 格变到 5、7、9 格，再用颜色包围盒和二维差分判断一次涂色能否达标，附 C++17 代码。"
+    }]
+  },
   { id: "software-arc225-e", title: "ARC225 E — Gap Swap (hard)", url: "https://atcoder.jp/contests/arc225/tasks/arc225_e", oj: "AtCoder", problemId: "ARC225 E", note: "AtCoder Regular Contest 225 · E。关键势能难以发现，找到后可构造达到下界的交换过程，严格证明最优值。", solutions: [{ title: "官方题解", url: "https://atcoder.jp/contests/arc225/editorial/23444" }] },
   { id: "software-ccpc2026-changchun-l", title: "2026 CCPC 长春站 L — 故事", url: "https://qoj.ac/contest/4582/problem/22921", oj: "QOJ", problemId: "22921", note: "第十二届 CCPC 长春站 · L。全局回文消除可化成局部规则与交错段抵消，关键转化隐蔽，结论有构造性证明。", solutions: [{ title: "官方题解（整场讲义）", url: "https://qoj.ac/download.php?type=attachments&id=4582&r=1" }] },
   { id: "software-luogu-u752318", title: "U752318 — 青蛙跳", url: "https://www.luogu.com.cn/problem/U752318", oj: "洛谷", problemId: "U752318", note: "不同跳长避开 n−1 个雷点。难点是同时维持跳长与雷点数量的归纳条件；构造给出后可逐步证明、检验。" },
