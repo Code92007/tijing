@@ -21,7 +21,7 @@ const REMOVED_PROBLEM_SOURCES = new Set([
   "codeforces:280c",
   "codeforces:1540b"
 ]);
-const CATALOG_SCHEMA_VERSION = 36;
+const CATALOG_SCHEMA_VERSION = 37;
 
 const softwareTricksTopic = {
   id: "software-tricks",
@@ -69,6 +69,21 @@ const thinkingTopic = {
 };
 
 const thinkingProblems = [
+  {
+    id: "thinking-agc081-b",
+    title: "AGC081 B — Simultaneous Reflection",
+    url: "https://atcoder.jp/contests/agc081/tasks/agc081_b",
+    oj: "AtCoder",
+    problemId: "AGC081 B",
+    kind: "training",
+    difficulty: "困难",
+    knowledge: [thinkingTopic.id],
+    rating: 2641,
+    ratingSource: "AtCoder Problems",
+    techniques: ["构造", "奇偶性", "交错和", "二进制"],
+    solutions: [{ title: "AtCoder 官方题解", url: "https://atcoder.jp/contests/agc081/editorial/30418" }],
+    note: "反射保持坐标的奇偶性，先检查每对起点和终点是否同奇偶。令 M = 2²⁹，所有松鼠共用 M、M−2²⁸、M−2²⁷、…、M−1 这 30 个反射中心，各自选一个子序列。从末项起按正负交替求和。若 A 和 B 都小于 M 或都不小于 M，就选偶数项凑出半差 (B−A)/2。若两点分处两半，就选奇数项凑出半和 (B+A)/2。"
+  },
   {
     id: "thinking-cf2246-e",
     title: "CF2246 E — lce4113 and Security Game",

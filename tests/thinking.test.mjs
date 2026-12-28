@@ -15,6 +15,27 @@ function loadThinking() {
   return context;
 }
 
+test("adds AGC081 B once to the thinking list and links the official editorial", () => {
+  const context = loadThinking();
+  const matches = vm.runInContext(`
+    const old = structuredClone(seedData);
+    old.problems = old.problems.filter(p => p.problemId !== "AGC081 B");
+    state.data = migrateCatalog(migrateCatalog(old));
+    state.data.problems.filter(p => p.problemId === "AGC081 B");
+  `, context);
+  assert.equal(matches.length, 1);
+  assert.deepEqual([...matches[0].knowledge], ["thinking"]);
+  assert.equal(matches[0].rating, 2641);
+  assert.equal(matches[0].solutions.length, 1);
+  for (const query of ["AGC081B", "Simultaneous Reflection", "交错和"]) {
+    context.query = query;
+    const html = vm.runInContext("state.query = query; renderKnowledge(); els.knowledgeContent.innerHTML", context);
+    assert.equal(html.split('data-toggle-done="thinking-agc081-b"').length - 1, 1);
+    assert.ok(html.includes('href="https://atcoder.jp/contests/agc081/tasks/agc081_b"'));
+    assert.ok(html.includes('href="https://atcoder.jp/contests/agc081/editorial/30418"'));
+  }
+});
+
 test("ARC217 B shares its existing recommendation and completion across both lists", () => {
   const context = loadThinking();
   const records = vm.runInContext(`
