@@ -21,7 +21,7 @@ const REMOVED_PROBLEM_SOURCES = new Set([
   "codeforces:280c",
   "codeforces:1540b"
 ]);
-const CATALOG_SCHEMA_VERSION = 38;
+const CATALOG_SCHEMA_VERSION = 39;
 
 const softwareTricksTopic = {
   id: "software-tricks",
@@ -220,7 +220,7 @@ const xiaoyinTopic = {
   parentId: null,
   group: "collection",
   color: "#b54234",
-  description: "小茵推荐的 48 道 Codeforces 题，按洛谷原题单顺序排列。",
+  description: "收录小茵在《【Codeforces】年度最拉/最夯题目 top48》中推荐的 48 道题。",
   article: {
     title: "从 1300 到 3100，按自己的节奏选题",
     body: ["点击题名打开 Codeforces 原题。想先独立尝试，可以做完再点难度旁的眼睛查看评分。已在其他题单完成的题，这里也会标为完成。"],
@@ -287,19 +287,19 @@ const pinhaotiProblems = [
   ].map(([id, name, rating]) => recommendedCodeforcesProblem(id, name, rating, "More")),
   { id: "pinhaoti-luogu-p13552", title: "P13552 鱼类考古学", url: "https://www.luogu.com.cn/problem/P13552", oj: "洛谷", problemId: "P13552", difficulty: "困难", rating: 7, ratingSource: "洛谷", ratingLabel: "NOI/NOI+/CTSC", recommendedBy: "Emmm" },
   ...[
-    [50, "2208C", "Stamina and Tasks", 1300],
-    [49, "2253E", "Diameter Intersections", 2200],
-    [48, "2225F", "String Cutting", 2600],
-    [47, "2292H", "Missed Call", null, "榜单标注难度分为 2500。"],
-    [46, "2285F", "Mooclear Reactor 3", 2600],
-    [45, "2259F", "Binary Bubble Sort Inversions", 1800],
-    [44, "2229F", "Load Unbalancing", 2400],
-    [43, "2260G", "Sortable Permutations", 2900],
-    [42, "2283F", "Minimize the Graph", 2300],
-    [41, "2215E", "Star Map", 2700, "同题编号 CF2216F。"]
-  ].map(([rank, id, name, rating, extra = ""]) => ({
+    ["2208C", "Stamina and Tasks", 1300],
+    ["2253E", "Diameter Intersections", 2200],
+    ["2225F", "String Cutting", 2600],
+    ["2292H", "Missed Call", 2500],
+    ["2285F", "Mooclear Reactor 3", 2800],
+    ["2259F", "Binary Bubble Sort Inversions", 1800],
+    ["2229F", "Load Unbalancing", 2400],
+    ["2260G", "Sortable Permutations", 2900],
+    ["2283F", "Minimize the Graph", 2400],
+    ["2215E", "Star Map", 2700, "同题编号 CF2216F。"]
+  ].map(([id, name, rating, note = ""]) => ({
     ...recommendedCodeforcesProblem(id, name, rating, "小茵"),
-    note: `Codeforces 2026 年度最夯榜第 ${rank} 名。${extra}`
+    note
   }))
 ].map((problem) => ({ kind: "training", knowledge: [pinhaotiTopic.id], techniques: [], solutions: [], note: "", ...problem }));
 
@@ -895,7 +895,7 @@ for (const [id, rating, ratingSource, ratingLabel] of dpProblemRatings) {
   problem.difficulty = difficultyFromRating(rating, ratingSource) || problem.difficulty;
 }
 
-// 洛谷训练 1166319 的列表顺序，与年度榜单名次无关。
+// 洛谷训练 1166319 的列表顺序，不代表视频排名。
 const xiaoyinSelection = [
   ["2292H", "Missed Call", 2500],
   ["2266D", "Falling Concrete", 1400],
@@ -1322,6 +1322,9 @@ function migrateCatalog(data) {
     existing.parentId = expectedParentId;
     existing.group = defaultTopic.group;
     if (["dp-cht", "dp-slope-trick"].includes(defaultTopic.id)) existing.name = defaultTopic.name;
+    if (defaultTopic.id === xiaoyinTopic.id && existing.description === "小茵推荐的 48 道 Codeforces 题，按洛谷原题单顺序排列。") {
+      existing.description = defaultTopic.description;
+    }
     existing.description ||= defaultTopic.description;
     existing.color ||= defaultTopic.color;
     existing.article ||= structuredClone(defaultTopic.article);
@@ -1465,6 +1468,12 @@ function migrateCatalog(data) {
     problem.knowledge = problem.knowledge.filter((id) => id !== softwareTopicId);
     return problem.knowledge.length > 0;
   });
+  // 旧版拼好题的自动备注混入了错误名次，只去掉原前缀，保留同题编号及后续笔记。
+  for (const problem of migrated.problems) {
+    if (xiaoyinOrder.has(normalizedProblemSource(problem)) && typeof problem.note === "string") {
+      problem.note = problem.note.replace(/^Codeforces 2026 年度最夯榜第 (?:4[1-9]|50) 名。(?:榜单标注难度分为 2500。)?/, "");
+    }
+  }
   migrated.schemaVersion = CATALOG_SCHEMA_VERSION;
   return migrated;
 }
@@ -2212,7 +2221,10 @@ function renderKnowledge() {
           ${parent ? `<button class="parent-topic-link" data-topic="${parent.id}"><i data-lucide="corner-up-left"></i>${escapeHtml(parent.name)}</button>` : ""}
           <p>${escapeHtml(topic.description)}</p>
           <div class="topic-meta">
-            ${topic.id === xiaoyinTopic.id ? '<span><i data-lucide="external-link"></i><a href="https://www.luogu.com.cn/training/1166319" target="_blank" rel="noreferrer">洛谷原题单</a></span>' : ""}
+            ${topic.id === xiaoyinTopic.id ? `
+              <span><i data-lucide="play-circle"></i><a href="https://www.bilibili.com/video/BV1X12xz8Et9/" target="_blank" rel="noreferrer">B 站原视频</a></span>
+              <span><i data-lucide="external-link"></i><a href="https://www.luogu.com.cn/training/1166319" target="_blank" rel="noreferrer">洛谷原题单</a></span>
+              <span>按洛谷题单顺序展示，不代表视频排名</span>` : ""}
             ${isCollection ? `<span><i data-lucide="sparkles"></i>${topicProblems.length} 道精选题目</span>` : `<span><i data-lucide="book-open"></i>${classics.length} 道经典例题</span><span><i data-lucide="swords"></i>${training.length} 道实战训练</span>`}
           </div>
         </div>

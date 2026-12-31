@@ -39,6 +39,8 @@ test("independent Top 48 route, sidebar, search and export follow Luogu training
   assert.equal(run("getRootTopics().some(t => t.id === state.route)"), false);
   const html = run('state.query = "小茵"; renderKnowledge(); els.knowledgeContent.innerHTML');
   assert.match(html, /https:\/\/www.luogu.com.cn\/training\/1166319/);
+  assert.ok(html.includes('href="https://www.bilibili.com/video/BV1X12xz8Et9/"'));
+  assert.doesNotMatch(html, /最夯榜第/);
   assert.equal(html.match(/data-label="来自谁">小茵</g).length, 48);
   const list = run("createTopicProblemSetManifest(state.topicId).manifest.problems");
   assert.deepEqual(Array.from(list, p => p.problemId), ids);
@@ -81,4 +83,31 @@ test("migration shares progress and solutions without changing the original reco
     }
     assert.equal(run('createTopicProblemSetManifest(state.route).manifest.problems.find(p => p.problemId === "2245E").recommendedBy'), by);
   }
+});
+
+test("old offline notes lose only generated rankings, including in search and export", () => {
+  const run = setup();
+  run(`
+    const cached = structuredClone(state.data);
+    cached.schemaVersion = 38;
+    const setNote = (id, note) => { cached.problems.find(p => p.problemId === id).note = note; };
+    setNote("2208C", "Codeforces 2026 年度最夯榜第 50 名。");
+    setNote("2253E", "Codeforces 2026 年度最夯榜第 49 名。我的笔记");
+    setNote("2292H", "Codeforces 2026 年度最夯榜第 47 名。榜单标注难度分为 2500。");
+    setNote("2215E", "Codeforces 2026 年度最夯榜第 41 名。同题编号 CF2216F。");
+    setNote("2225F", "个人记录第 49 名。");
+    localStorage.getItem = () => JSON.stringify(cached);
+    state.data = loadData();
+  `);
+  const list = run("createTopicProblemSetManifest(state.topicId).manifest.problems");
+  const notes = new Map(Array.from(list, p => [p.problemId, p.note]));
+  assert.equal(notes.size, 48);
+  assert.equal(notes.get("2208C"), "");
+  assert.equal(notes.get("2253E"), "我的笔记");
+  assert.equal(notes.get("2292H"), "");
+  assert.equal(notes.get("2215E"), "同题编号 CF2216F。");
+  assert.equal(notes.get("2225F"), "个人记录第 49 名。");
+  assert.doesNotMatch(JSON.stringify(list), /最夯榜第/);
+  assert.equal(run('state.query = "最夯榜第"; getTopicProblems(state.route).filter(matchesQuery).length'), 0);
+  assert.equal(run("JSON.stringify(migrateCatalog(state.data)) === JSON.stringify(state.data)"), true);
 });

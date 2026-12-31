@@ -5,7 +5,7 @@
 - 前端：纯 HTML/CSS/JavaScript，可同时部署到 GitHub Pages 和自己的 Caddy。
 - 区域赛题单：在“比赛收藏”中按年份选择，题面、样例和做法分别展开；支持赛站、题名与题号检索。
 - 题单：侧栏支持知识点、专题与子分组的三级展开，多知识点归类和可检索的技巧标签。
-- [夯 TOP48 · Codeforces 2026 年度小茵推荐题单](https://tijing.wannafly.cn/#cf2026-top48) 独立列在主导航，收录[洛谷题单 1166319](https://www.luogu.com.cn/training/1166319) 的 48 道题。浏览和导出保留原单顺序，重合题共享进度、笔记和题解，在各自题单显示对应推荐人。
+- [夯 TOP48 · Codeforces 2026 年度小茵推荐题单](https://tijing.wannafly.cn/#cf2026-top48) 独立列在主导航，附[小茵的 B 站原视频](https://www.bilibili.com/video/BV1X12xz8Et9/)，收录[洛谷题单 1166319](https://www.luogu.com.cn/training/1166319) 的 48 道题。浏览和导出保留原单顺序，重合题共享进度、笔记和题解，在各自题单显示对应推荐人。
 - 导出：每个知识点及其全部子专题可导出为带版本号的 JSON 数据文件，或生成适合打印和群聊分享的 PDF 版题单；两种格式都会保留题目来源、难度、标签、备注与题解链接。
 - 个人进度：完成状态和本周进度保存在当前浏览器，无需账号，也不会改动共享题单。
 - 在同一浏览器登录 [OJ Submission Wall](https://oj-train-wall.wannafly.cn/) 后，打开[题径主站](https://tijing.wannafly.cn/#pinhaoti)，点击“关联 OJ Wall”并选择“关联并同步”。题径只发送题号和已关联账号的标识，个人已通过的题会标绿。手动勾选与本周进度独立保留。关联只在当前浏览器生效，可以随时解除。

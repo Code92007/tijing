@@ -68,7 +68,7 @@ test("More's list preserves order, includes only D2 and leaves missing ratings u
   assert.match(html("CF2246E"), /lce4113 and Security Game/);
 });
 
-test("adds 小茵's 最夯榜 50–41 once in slide order and recognizes both Star Map IDs", async () => {
+test("keeps the ten original 小茵 recommendations without ranks and recognizes both Star Map IDs", async () => {
   const { run, html, context, controls, response } = setup();
   const ids = ["2208C", "2253E", "2225F", "2292H", "2285F", "2259F", "2229F", "2260G", "2283F", "2215E"];
   const added = run(`
@@ -78,12 +78,12 @@ test("adds 小茵's 最夯榜 50–41 once in slide order and recognizes both St
     state.data.problems.filter(p => p.knowledge.includes("pinhaoti") && p.recommendedBy === "小茵");
   `);
   assert.deepEqual(Array.from(added, p => p.problemId), ids);
-  for (const [i, p] of added.entries()) {
+  for (const p of added) {
     assert.deepEqual([...p.knowledge], ["pinhaoti", "cf2026-top48"]);
-    assert.ok(p.note.includes(`最夯榜第 ${50 - i} 名`));
+    assert.doesNotMatch(p.note, /最夯榜第/);
   }
   assert.equal(added[3].rating, 2500);
-  assert.match(added[3].note, /2500/);
+  assert.equal(added[3].note, "");
   assert.equal((html("小茵").match(/data-label="来自谁">小茵</g) || []).length, 10);
   assert.match(html("CF2216F"), /2215\/problem\/E/);
   assert.doesNotMatch(html("小茵"), /最拉榜|Oriented Journey/);
