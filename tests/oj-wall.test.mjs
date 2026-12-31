@@ -75,14 +75,14 @@ test("adds 小茵's 最夯榜 50–41 once in slide order and recognizes both St
     const before = structuredClone(seedData);
     before.problems = before.problems.filter(p => p.recommendedBy !== "小茵");
     state.data = migrateCatalog(migrateCatalog(before));
-    state.data.problems.filter(p => p.recommendedBy === "小茵");
+    state.data.problems.filter(p => p.knowledge.includes("pinhaoti") && p.recommendedBy === "小茵");
   `);
   assert.deepEqual(Array.from(added, p => p.problemId), ids);
   for (const [i, p] of added.entries()) {
-    assert.deepEqual([...p.knowledge], ["pinhaoti"]);
+    assert.deepEqual([...p.knowledge], ["pinhaoti", "cf2026-top48"]);
     assert.ok(p.note.includes(`最夯榜第 ${50 - i} 名`));
   }
-  assert.equal(added[3].rating, undefined);
+  assert.equal(added[3].rating, 2500);
   assert.match(added[3].note, /2500/);
   assert.equal((html("小茵").match(/data-label="来自谁">小茵</g) || []).length, 10);
   assert.match(html("CF2216F"), /2215\/problem\/E/);

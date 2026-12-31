@@ -21,7 +21,7 @@ const REMOVED_PROBLEM_SOURCES = new Set([
   "codeforces:280c",
   "codeforces:1540b"
 ]);
-const CATALOG_SCHEMA_VERSION = 37;
+const CATALOG_SCHEMA_VERSION = 38;
 
 const softwareTricksTopic = {
   id: "software-tricks",
@@ -214,7 +214,21 @@ const thinkingProblems = [
   note: "区间翻转经异或差分转为两个边界变化，再通过各翻转一位的相遇计数统计答案。方法常见，考察表示转化与去重计数；实现异或哈希时需避免直接使用 MT19937 的线性输出。"
 }];
 
-const collectionTopics = [softwareTricksTopic, thinkingTopic, pinhaotiTopic];
+const xiaoyinTopic = {
+  id: "cf2026-top48",
+  name: "夯 TOP48 · Codeforces 2026 年度小茵推荐题单",
+  parentId: null,
+  group: "collection",
+  color: "#b54234",
+  description: "小茵推荐的 48 道 Codeforces 题，按洛谷原题单顺序排列。",
+  article: {
+    title: "从 1300 到 3100，按自己的节奏选题",
+    body: ["点击题名打开 Codeforces 原题。想先独立尝试，可以做完再点难度旁的眼睛查看评分。已在其他题单完成的题，这里也会标为完成。"],
+    outline: ["保留洛谷题单顺序", "按 Codeforces 评分筛选难度", "跨题单共享完成进度"]
+  }
+};
+
+const collectionTopics = [softwareTricksTopic, thinkingTopic, pinhaotiTopic, xiaoyinTopic];
 
 function isCollectionTopic(id) {
   return collectionTopics.some((topic) => topic.id === id);
@@ -224,10 +238,10 @@ function topicRoute(id) {
   return isCollectionTopic(id) ? id : "knowledge";
 }
 
-function recommendedCodeforcesProblem(problemId, name, rating, recommendedBy) {
+function recommendedCodeforcesProblem(problemId, name, rating, recommendedBy, topicId = pinhaotiTopic.id) {
   const [, contest, index] = problemId.match(/^(\d+)([A-Z]\d*)$/);
   return {
-    id: `pinhaoti-cf${contest}-${index.toLowerCase()}`,
+    id: `${topicId}-cf${contest}-${index.toLowerCase()}`,
     title: `CF${contest} ${index} — ${name}`,
     url: `https://codeforces.com/contest/${contest}/problem/${index}`,
     oj: "Codeforces", problemId, recommendedBy,
@@ -881,6 +895,76 @@ for (const [id, rating, ratingSource, ratingLabel] of dpProblemRatings) {
   problem.difficulty = difficultyFromRating(rating, ratingSource) || problem.difficulty;
 }
 
+// 洛谷训练 1166319 的列表顺序，与年度榜单名次无关。
+const xiaoyinSelection = [
+  ["2292H", "Missed Call", 2500],
+  ["2266D", "Falling Concrete", 1400],
+  ["2187A", "Restricted Sorting", 1300],
+  ["2222C", "Median Partition", 1600],
+  ["2208C", "Stamina and Tasks", 1300],
+  ["2305F", "Tour Guides", 1600],
+  ["2185F", "BattleCows", 1700],
+  ["2241F", "A Bit Odd", 1700],
+  ["2232C2", "Seating Arrangement (Hard Version)", 1600],
+  ["2278E", "Swap and Negate", 1500],
+  ["2254F", "Whiplash", 1900],
+  ["2239B", "Decidophobia", 1600],
+  ["2259F", "Binary Bubble Sort Inversions", 1800],
+  ["2201C", "Rigged Bracket Sequence", 2000],
+  ["2226D", "Reserved Reversals", 1900],
+  ["2227H", "Fallen Leaves", 2100],
+  ["2210D", "A Simple RBS Problem", 2100],
+  ["2245E", "Tom and Jerry", 2300],
+  ["2272D", "Connecting the Conflicts", 1700],
+  ["2189E", "Majority Wins?", 2600],
+  ["2219C", "Coloring a Red Black Tree", 2300],
+  ["2196C2", "Interactive Graph (Hard Version)", 2000],
+  ["2257E", "Busy Beaver", 2100],
+  ["2289E", "The Problem from Silach", 2100],
+  ["2192E", "Swap to Rearrange", 2100],
+  ["2284D", "The Theorem of Two Cans", 2100],
+  ["2290H", "Extra Road", 1700],
+  ["2283F", "Minimize the Graph", 2400],
+  ["2225F", "String Cutting", 2600],
+  ["2223C", "Zhily and Signpost", 2400],
+  ["2190C", "Comparable Permutations", 2300],
+  ["2211E", "Minimum Path Cover", 2500],
+  ["2237F", "Paint the Array", 2500],
+  ["2271E", "Array Emptying", 2200],
+  ["2226E", "Mental Monumental (Hard Version)", 2400],
+  ["2193H", "Remove the Grail Tree", 2400],
+  ["2273B", "Robot Championship", 2000],
+  ["2246E", "lce4113 and Security Game", 2700],
+  ["2253E", "Diameter Intersections", 2200],
+  ["2201F2", "Monotone Monochrome Matrices (Hard Version)", 3000],
+  ["2200H", "Six Seven", 2600],
+  ["2231F", "Quadratic Jumps", 2600],
+  ["2194F2", "Again Trees... (hard version)", 3100],
+  ["2215E", "Star Map", 2700],
+  ["2229F", "Load Unbalancing", 2400],
+  ["2285F", "Mooclear Reactor 3", 2800],
+  ["2262D", "PLUSworld", 2900],
+  ["2260G", "Sortable Permutations", 2900]
+];
+
+const defaultProblems = [...defaultDpProblems, ...softwareTricksProblems, ...thinkingProblems, ...pinhaotiProblems];
+const xiaoyinOrder = new Map();
+for (const [position, [id, name, rating]] of xiaoyinSelection.entries()) {
+  const problem = recommendedCodeforcesProblem(id, name, rating, "小茵", xiaoyinTopic.id);
+  const source = normalizedProblemSource(problem);
+  xiaoyinOrder.set(source, position);
+  const shared = defaultProblems.find(item => normalizedProblemSource(item) === source);
+  if (shared) {
+    // 沿用已有题目的 ID、题解和原推荐人，更新 CF 评分。
+    shared.knowledge.push(xiaoyinTopic.id);
+    shared.rating = rating;
+    shared.ratingSource = problem.ratingSource;
+    shared.difficulty = problem.difficulty;
+  } else {
+    defaultProblems.push({ ...problem, kind: "training", knowledge: [xiaoyinTopic.id], techniques: [], solutions: [], note: "" });
+  }
+}
+
 const seedData = {
   schemaVersion: CATALOG_SCHEMA_VERSION,
   topics: [
@@ -961,7 +1045,7 @@ const seedData = {
     ...defaultDpSubtopics,
     ...defaultDpCustomTopics
   ],
-  problems: structuredClone([...defaultDpProblems, ...softwareTricksProblems, ...thinkingProblems, ...pinhaotiProblems]),
+  problems: structuredClone(defaultProblems),
   contests: []
 };
 
@@ -1042,6 +1126,7 @@ const els = {
   softwareNavCount: document.querySelector("#softwareNavCount"),
   thinkingNavCount: document.querySelector("#thinkingNavCount"),
   pinhaotiNavCount: document.querySelector("#pinhaotiNavCount"),
+  xiaoyinNavCount: document.querySelector("#xiaoyinNavCount"),
   weeklyProgressText: document.querySelector("#weeklyProgressText"),
   weeklyProgressBar: document.querySelector("#weeklyProgressBar")
 };
@@ -1243,7 +1328,7 @@ function migrateCatalog(data) {
   }
 
   migrated.problems = mergeDuplicateProblems(migrated.problems);
-  for (const defaultProblem of [...defaultDpProblems, ...softwareTricksProblems, ...thinkingProblems, ...pinhaotiProblems]) {
+  for (const defaultProblem of defaultProblems) {
     const candidate = structuredClone(defaultProblem);
     candidate.solutions ||= [];
     if (candidate.rating !== undefined) candidate.ratingLabel ||= "";
@@ -1686,11 +1771,21 @@ function getProblemSetExportTopics(topic, problems) {
   return state.data.topics.filter((item) => topicIds.has(item.id));
 }
 
+function getTopicProblems(topicId) {
+  const problems = state.data.problems.filter(problem => problemBelongsToTopic(problem, topicId));
+  if (topicId !== xiaoyinTopic.id) return problems;
+  // 推荐人和排列顺序只在本题单生效，管理员后续添加的题排在原单之后。
+  const position = problem => xiaoyinOrder.get(normalizedProblemSource(problem)) ?? xiaoyinOrder.size;
+  return problems.sort((a, b) => position(a) - position(b))
+    .map(problem => position(problem) < xiaoyinOrder.size ? { ...problem, recommendedBy: "小茵" } : problem);
+}
+
 function createTopicProblemSetManifest(topicId) {
   const topic = getTopic(topicId);
-  const problems = state.data.problems
-    .filter((problem) => problemBelongsToTopic(problem, topic.id))
-    .sort((left, right) => Number(left.kind === "training") - Number(right.kind === "training"));
+  const problems = getTopicProblems(topic.id);
+  if (topic.id !== xiaoyinTopic.id) {
+    problems.sort((left, right) => Number(left.kind === "training") - Number(right.kind === "training"));
+  }
   const exporter = window.TIJING_EXPORT;
   if (!exporter) {
     throw new Error("导出组件加载失败，请刷新后重试");
@@ -1840,6 +1935,7 @@ function renderSidebar() {
   els.softwareNavCount.textContent = getTopicProblemCount(softwareTricksTopic.id);
   els.thinkingNavCount.textContent = getTopicProblemCount(thinkingTopic.id);
   els.pinhaotiNavCount.textContent = getTopicProblemCount(pinhaotiTopic.id);
+  if (els.xiaoyinNavCount) els.xiaoyinNavCount.textContent = getTopicProblemCount(xiaoyinTopic.id);
   document.querySelectorAll("[data-route]").forEach((button) => {
     button.classList.toggle("is-active", button.dataset.route === state.route && button.classList.contains("nav-item"));
   });
@@ -1914,7 +2010,8 @@ function matchesQuery(problem) {
   const q = state.query.trim().toLowerCase();
   if (!q) return true;
   const shortId = problem.oj === "Codeforces" ? `CF${problem.problemId}` : String(problem.problemId || "").replace(/\s+/g, "");
-  const text = [problem.title, problem.problemId, shortId, problem.oj, problem.note, problem.recommendedBy, ...(problem.techniques || []), ...problem.knowledge.map(getTopicName)].join(" ").toLowerCase();
+  const topics = problem.knowledge.filter(id => id !== xiaoyinTopic.id || state.topicId === id);
+  const text = [problem.title, problem.problemId, shortId, problem.oj, problem.note, problem.recommendedBy, ...(problem.techniques || []), ...topics.map(getTopicName)].join(" ").toLowerCase();
   return text.includes(q);
 }
 
@@ -2087,7 +2184,7 @@ function renderKnowledge() {
   const isSoftwareTricks = topic.id === softwareTricksTopic.id;
   const isCollection = isCollectionTopic(topic.id);
   const parent = getParentTopic(topic);
-  const topicProblems = state.data.problems.filter((problem) => problemBelongsToTopic(problem, topic.id) && matchesQuery(problem));
+  const topicProblems = getTopicProblems(topic.id).filter(matchesQuery);
   const classics = topicProblems.filter((problem) => problem.kind === "classic");
   const training = topicProblems.filter((problem) => problem.kind === "training");
   const doneCount = topicProblems.filter(isProblemDone).length;
@@ -2115,6 +2212,7 @@ function renderKnowledge() {
           ${parent ? `<button class="parent-topic-link" data-topic="${parent.id}"><i data-lucide="corner-up-left"></i>${escapeHtml(parent.name)}</button>` : ""}
           <p>${escapeHtml(topic.description)}</p>
           <div class="topic-meta">
+            ${topic.id === xiaoyinTopic.id ? '<span><i data-lucide="external-link"></i><a href="https://www.luogu.com.cn/training/1166319" target="_blank" rel="noreferrer">洛谷原题单</a></span>' : ""}
             ${isCollection ? `<span><i data-lucide="sparkles"></i>${topicProblems.length} 道精选题目</span>` : `<span><i data-lucide="book-open"></i>${classics.length} 道经典例题</span><span><i data-lucide="swords"></i>${training.length} 道实战训练</span>`}
           </div>
         </div>

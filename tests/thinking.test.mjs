@@ -103,7 +103,7 @@ test("adds CF2223C once to older thinking collections and finds it by number or 
     state.data.problems.filter(p => p.problemId === "2223C");
   `, context);
   assert.equal(matches.length, 1);
-  assert.equal(matches[0].rating, 2300);
+  assert.equal(matches[0].rating, 2400);
   assert.equal(matches[0].solutions.length, 2);
   for (const query of ["CF2223C", "Zhily and Signpost", "最小公倍数"]) {
     context.query = query;
