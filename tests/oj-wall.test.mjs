@@ -63,7 +63,7 @@ test("More's list preserves order, includes only D2 and leaves missing ratings u
   run('state.trainingDifficulty = "全部"');
   assert.match(html("Emmm"), /P13552 鱼类考古学/);
   assert.equal(Array.from(data).filter(p => p.knowledge.includes("thinking") && p.problemId === "2246E").length, 1);
-  assert.equal(run('getTopicProblemCount("pinhaoti")'), 29);
+  assert.equal(run('getTopicProblemCount("pinhaoti")'), 30);
   run('state.topicId = state.route = "thinking"');
   assert.match(html("CF2246E"), /lce4113 and Security Game/);
 });
@@ -90,6 +90,21 @@ test("keeps the ten original 小茵 recommendations without ranks and recognizes
   context.reply = response(["codeforces:2216F"]);
   await controls.wallSync.onclick();
   assert.match(html("Star Map"), /is-wall-ac/);
+});
+
+test("finds CF1981D by 竹林 after upgrading an older collection", () => {
+  const { run, html } = setup();
+  run(`
+    const before = structuredClone(seedData);
+    before.problems = before.problems.filter(p => p.problemId !== "1981D");
+    state.data = migrateCatalog(migrateCatalog(before));
+  `);
+  const result = html("竹林");
+  assert.equal(result.match(/class="problem-row"/g)?.length, 1);
+  assert.ok(result.includes('href="https://codeforces.com/contest/1981/problem/D"'));
+  assert.match(result, /CF1981 D — Turtle and Multiplication/);
+  assert.match(result, /data-label="来自谁">竹林</);
+  assert.match(result, /2400/);
 });
 
 test("links only on request, matches exact versions and verified aliases, and keeps manual progress separate", async () => {

@@ -21,7 +21,7 @@ const REMOVED_PROBLEM_SOURCES = new Set([
   "codeforces:280c",
   "codeforces:1540b"
 ]);
-const CATALOG_SCHEMA_VERSION = 39;
+const CATALOG_SCHEMA_VERSION = 40;
 
 const softwareTricksTopic = {
   id: "software-tricks",
@@ -300,7 +300,8 @@ const pinhaotiProblems = [
   ].map(([id, name, rating, note = ""]) => ({
     ...recommendedCodeforcesProblem(id, name, rating, "小茵"),
     note
-  }))
+  })),
+  recommendedCodeforcesProblem("1981D", "Turtle and Multiplication", 2400, "竹林")
 ].map((problem) => ({ kind: "training", knowledge: [pinhaotiTopic.id], techniques: [], solutions: [], note: "", ...problem }));
 
 const softwareTricksProblems = [
